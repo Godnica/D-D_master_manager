@@ -1,0 +1,58 @@
+<h2 mat-dialog-title>Crea Nuova Avventura</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="adventureForm" class="adventure-form">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Titolo Avventura</mat-label>
+            <input matInput formControlName="title" placeholder="Es. La Torre del Mago Oscuro">
+            @if (adventureForm.get('title')?.hasError('required') && adventureForm.get('title')?.touched) {
+            <mat-error>Il titolo è obbligatorio</mat-error>
+            }
+            @if (adventureForm.get('title')?.hasError('minlength')) {
+            <mat-error>Il titolo deve avere almeno 3 caratteri</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Descrizione</mat-label>
+            <textarea matInput formControlName="description" rows="4" placeholder="Descrivi la tua avventura...">
+      </textarea>
+            @if (adventureForm.get('description')?.hasError('required') && adventureForm.get('description')?.touched) {
+            <mat-error>La descrizione è obbligatoria</mat-error>
+            }
+            @if (adventureForm.get('description')?.hasError('minlength')) {
+            <mat-error>La descrizione deve avere almeno 10 caratteri</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Numero di Giocatori</mat-label>
+            <input matInput type="number" formControlName="numberOfPlayers" min="1" max="10" placeholder="Es. 4">
+            @if (adventureForm.get('numberOfPlayers')?.hasError('required')) {
+            <mat-error>Il numero di giocatori è obbligatorio</mat-error>
+            }
+            @if (adventureForm.get('numberOfPlayers')?.hasError('min')) {
+            <mat-error>Minimo 1 giocatore</mat-error>
+            }
+            @if (adventureForm.get('numberOfPlayers')?.hasError('max')) {
+            <mat-error>Massimo 10 giocatori</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Difficoltà</mat-label>
+            <mat-select formControlName="difficulty">
+                @for (diff of difficulties; track diff) {
+                <mat-option [value]="diff">{{ diff }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Annulla</button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!adventureForm.valid">
+        Crea Avventura
+    </button>
+</mat-dialog-actions>

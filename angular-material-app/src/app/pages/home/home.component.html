@@ -1,0 +1,82 @@
+<div class="main-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Forgia Leggende, <br>Gestisci Mondi</h1>
+            <p class="hero-subtitle">
+                Il compagno definitivo per ogni Dungeon Master. <br>
+                Crea avventure complesse, popola locande, gestisci mostri e intreccia destini.
+            </p>
+            <div class="hero-actions">
+                <button mat-raised-button color="accent" class="cta-button" (click)="startAdventure()">
+                    <mat-icon>auto_stories</mat-icon>
+                    INIZIA L'AVVENTURA
+                </button>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <mat-icon class="giant-icon">castle</mat-icon>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features-section">
+        <h2 class="section-title">Il Tuo Kit da Master</h2>
+
+        <div class="features-grid">
+            <!-- Adventure Creation -->
+            <mat-card class="feature-card">
+                <mat-card-header>
+                    <div mat-card-avatar class="feature-icon-container">
+                        <mat-icon>map</mat-icon>
+                    </div>
+                    <mat-card-title>World Building</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <p>
+                        Crea intere regioni, città e dungeon. Ogni luogo può contenere altri luoghi,
+                        creando una struttura profonda e navigabile per la tua campagna.
+                    </p>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- NPC Management -->
+            <mat-card class="feature-card">
+                <mat-card-header>
+                    <div mat-card-avatar class="feature-icon-container">
+                        <mat-icon>groups</mat-icon>
+                    </div>
+                    <mat-card-title>Gestione PNG</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <p>
+                        Dai vita ai tuoi personaggi non giocanti. Assegna loro statistiche,
+                        storie e collegali a luoghi specifici come locande o gilde.
+                    </p>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- Nested Objects -->
+            <mat-card class="feature-card">
+                <mat-card-header>
+                    <div mat-card-avatar class="feature-icon-container">
+                        <mat-icon>account_tree</mat-icon>
+                    </div>
+                    <mat-card-title>Oggetti Connessi</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <p>
+                        Tutto è collegato. Una stanza contiene un forziere, che contiene una mappa.
+                        Naviga la tua avventura come un vero ecosistema vivente.
+                    </p>
+                </mat-card-content>
+            </mat-card>
+        </div>
+    </section>
+
+    <!-- Call to Action Footer -->
+    <section class="cta-footer">
+        <h3>Pronto a tirare l'iniziativa?</h3>
+        <p>Accedi ora e inizia a costruire il tuo prossimo capolavoro.</p>
+    </section>
+</div>

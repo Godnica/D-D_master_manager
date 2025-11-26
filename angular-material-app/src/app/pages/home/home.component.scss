@@ -1,0 +1,194 @@
+// Variables
+$primary-color: #3f51b5;
+$accent-color: #ff4081;
+$dark-bg: #1a1a2e;
+$card-bg: #ffffff;
+$text-color: #333;
+$hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+
+.main-container {
+    min-height: calc(100vh - 64px);
+    background-color: #f5f5f5;
+    display: flex;
+    flex-direction: column;
+}
+
+// Hero Section
+.hero-section {
+    background: $hero-gradient;
+    color: white;
+    padding: 80px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    overflow: hidden;
+    position: relative;
+
+    // Decorative background element
+    &::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(63, 81, 181, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+        border-radius: 50%;
+    }
+
+    .hero-content {
+        max-width: 600px;
+        z-index: 1;
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            color: #e0e7ff;
+        }
+
+        .cta-button {
+            padding: 8px 24px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+
+            mat-icon {
+                margin-right: 8px;
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(255, 64, 129, 0.6);
+            }
+        }
+    }
+
+    .hero-visual {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .giant-icon {
+            font-size: 300px;
+            width: 300px;
+            height: 300px;
+            color: rgba(255, 255, 255, 0.05);
+            transform: rotate(-15deg);
+        }
+    }
+}
+
+// Features Section
+.features-section {
+    padding: 80px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+
+    .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 60px;
+        color: #1a1a2e;
+        font-weight: 700;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 32px;
+    }
+
+    .feature-card {
+        height: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 16px;
+        overflow: hidden;
+
+        &:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon-container {
+            background-color: #e8eaf6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: $primary-color;
+        }
+
+        mat-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        mat-card-content {
+            p {
+                color: #666;
+                line-height: 1.6;
+                font-size: 1rem;
+            }
+        }
+    }
+}
+
+// CTA Footer
+.cta-footer {
+    background-color: #fff;
+    padding: 60px 24px;
+    text-align: center;
+    border-top: 1px solid #eee;
+    margin-top: auto;
+
+    h3 {
+        font-size: 2rem;
+        margin-bottom: 16px;
+        color: #1a1a2e;
+    }
+
+    p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+}
+
+// Responsive Adjustments
+@media (max-width: 960px) {
+    .hero-section {
+        flex-direction: column;
+        text-align: center;
+        padding: 60px 24px;
+
+        .hero-content {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        .hero-visual {
+            display: none; // Hide giant icon on smaller screens
+        }
+    }
+}

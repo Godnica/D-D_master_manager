@@ -1,0 +1,49 @@
+<div class="adventures-container">
+    <header class="adventures-header">
+        <h1>Le Tue Avventure</h1>
+        <button mat-raised-button color="primary" (click)="createNewAdventure()">
+            <mat-icon>add</mat-icon>
+            NUOVA AVVENTURA
+        </button>
+    </header>
+
+    <mat-divider></mat-divider>
+    <div class="adventures-grid">
+        @if (adventures$ | async; as adventures) {
+        <!-- Empty State -->
+        @if (!isLoading && adventures.length === 0) {
+        <div class="empty-state">
+            <mat-icon class="empty-icon">map</mat-icon>
+            <h2>Nessuna avventura trovata</h2>
+            <p>Inizia a creare il tuo mondo cliccando su "Nuova Avventura"</p>
+        </div>
+        }
+
+        <!-- Adventure List -->
+        @for (adventure of adventures; track adventure.id) {
+        <mat-card class="adventure-card">
+            <mat-card-header>
+                <mat-card-title>{{ adventure.title }}</mat-card-title>
+                <mat-card-subtitle>Creata il {{ adventure.createdAt | date }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <p>{{ adventure.description }}</p>
+                <div class="stats">
+                    <span><mat-icon>groups</mat-icon> {{ adventure.numberOfPlayers }} Giocatori</span>
+                    @if (adventure.difficulty) {
+                    <span class="difficulty-badge" [class]="'difficulty-' + adventure.difficulty.toLowerCase()">
+                        {{ adventure.difficulty }}
+                    </span>
+                    }
+                </div>
+            </mat-card-content>
+            <mat-card-actions align="end">
+                <button mat-button color="primary">APRI</button>
+                <button mat-icon-button color="warn"
+                    (click)="deleteAdventure(adventure)"><mat-icon>delete</mat-icon></button>
+            </mat-card-actions>
+        </mat-card>
+        }
+        }
+    </div>
+</div>
