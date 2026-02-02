@@ -64,4 +64,22 @@ export class AdventureService {
         const adventureRef = ref(this.db, `adventures/${userId}/${adventureId}`);
         await remove(adventureRef);
     }
+
+    /**
+     * Returns an Observable of a single adventure.
+     * @param userId The user ID
+     * @param adventureId The adventure ID
+     */
+    getAdventure(userId: string, adventureId: string): Observable<Adventure | null> {
+        const adventureRef = ref(this.db, `adventures/${userId}/${adventureId}`);
+        return objectVal<Adventure>(adventureRef);
+    }
+
+    /**
+     * Updates the environment variables of an adventure in Firebase.
+     */
+    async updateAdventureEnvironment(userId: string, adventureId: string, data: Partial<Adventure>): Promise<void> {
+        const adventureRef = ref(this.db, `adventures/${userId}/${adventureId}`);
+        await update(adventureRef, data);
+    }
 }

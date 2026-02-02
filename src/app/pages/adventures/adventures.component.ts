@@ -7,7 +7,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Adventure } from '../../models/dnd-object.model';
 import { AuthService } from '../../services/auth.service';
 import { AdventureService } from '../../services/adventure.service';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { MatDividerModule } from '@angular/material/divider';
@@ -23,7 +23,8 @@ import { CreateAdventureDialogComponent } from '../../components/dialogs/create-
         MatIconModule,
         MatCardModule,
         MatDialogModule,
-        MatDividerModule
+        MatDividerModule,
+        RouterModule
     ],
     templateUrl: './adventures.component.html',
     styleUrl: './adventures.component.scss'

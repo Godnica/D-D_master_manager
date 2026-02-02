@@ -1,0 +1,65 @@
+@if (adventure$ | async; as adventure) {
+<mat-sidenav-container class="dashboard-container">
+    <mat-sidenav mode="side" opened class="sidebar">
+        <div class="sidebar-header">
+            <h3>{{ adventure.title }}</h3>
+            <p>Master Dashboard</p>
+        </div>
+        <mat-divider></mat-divider>
+        <mat-nav-list>
+            @for (section of sections; track section.id) {
+            <a mat-list-item [routerLink]="['/adventures', adventure.id, section.id]" routerLinkActive="active-link">
+                <mat-icon matListItemIcon>{{ section.icon }}</mat-icon>
+                <div matListItemTitle>{{ section.name }}</div>
+            </a>
+            }
+        </mat-nav-list>
+
+        <div class="sidebar-footer">
+            <button mat-button [routerLink]="['/adventures']">
+                <mat-icon>arrow_back</mat-icon>
+                Torna alle Avventure
+            </button>
+        </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="main-content">
+        <mat-toolbar color="primary">
+            <span>{{ adventure.title }}</span>
+            <span class="spacer"></span>
+            <button mat-icon-button>
+                <mat-icon>settings</mat-icon>
+            </button>
+        </mat-toolbar>
+
+        <div class="content-wrapper">
+            <router-outlet></router-outlet>
+
+            <!-- Default view if no section selected -->
+            @if (this.route.children.length === 0) {
+            <div class="dashboard-grid">
+                <div class="grid-item">
+                    <app-notes-card></app-notes-card>
+                </div>
+                <div class="grid-item">
+                    <app-badges-card></app-badges-card>
+                </div>
+                <div class="grid-item">
+                    <app-pgs-card></app-pgs-card>
+                </div>
+            </div>
+
+            <div class="welcome-message">
+                <mat-icon class="welcome-icon">auto_awesome</mat-icon>
+                <h3>Seleziona una sezione per i dettagli</h3>
+                <p>Puoi gestire le stanze, i PNG, gli incontri e molto altro dalla barra laterale.</p>
+            </div>
+            }
+        </div>
+    </mat-sidenav-content>
+</mat-sidenav-container>
+} @else {
+<div class="loading-container">
+    <mat-spinner></mat-spinner>
+</div>
+}

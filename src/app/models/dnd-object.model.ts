@@ -44,9 +44,12 @@ export interface Adventure extends DndObject {
     type: DndObjectType.ADVENTURE;
     title: string;
     description: string;
-    numberOfPlayers: number; // Number of players this adventure is designed for
-    pg: PG[]; // Actual player characters (can be added later)
+    numberOfPlayers: number;
+    pg: PG[]; // Keep for compatibility or remove later if fully replaced
     difficulty: Difficulty;
+    badges?: any[]; // Using any for now to avoid circular or complex imports here, or import them
+    notes?: any[];
+    pgs?: any[];
 }
 
 export interface PG {

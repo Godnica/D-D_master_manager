@@ -12,5 +12,13 @@ export const routes: Routes = [
         path: 'adventures',
         component: AdventuresComponent,
         canActivate: [authGuard]
+    },
+    {
+        path: 'adventures/:id',
+        loadComponent: () => import('./pages/adventure-dashboard/adventure-dashboard.component').then(m => m.AdventureDashboardComponent),
+        canActivate: [authGuard],
+        children: [
+            // Sub-sections will be added here
+        ]
     }
 ];
