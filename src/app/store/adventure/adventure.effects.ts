@@ -27,9 +27,12 @@ export class AdventureEffects {
                         this.adventureService.getAdventure(user!.uid, adventureId).pipe(
                             map(adventure =>
                                 AdventureActions.loadAdventureEnvironmentSuccess({
-                                    badges: adventure?.badges || [],
+                                    achievements: adventure?.achievements || [],
+                                    bonusMalus: adventure?.bonusMalus || [],
+                                    npcs: adventure?.npcs || [],
                                     notes: adventure?.notes || [],
-                                    pgs: adventure?.pgs || []
+                                    pgs: adventure?.pgs || [],
+                                    abilities: adventure?.abilities || []
                                 })
                             ),
                             catchError(error => of({ type: '[Adventure] Load Environment Error', error }))
@@ -44,9 +47,12 @@ export class AdventureEffects {
     syncToFirebase$ = createEffect(() =>
         this.actions$.pipe(
             ofType(
-                AdventureActions.updateBadges,
+                AdventureActions.updateAchievements,
+                AdventureActions.updateNpcs,
+                AdventureActions.updateBonusMalus,
                 AdventureActions.updateNotes,
-                AdventureActions.updatePgs
+                AdventureActions.updatePgs,
+                AdventureActions.updateAbilities
             ),
             withLatestFrom(
                 this.store.select(selectAdventureState),
@@ -55,9 +61,12 @@ export class AdventureEffects {
             filter(([action, state, user]) => !!user && !!state.adventureId),
             switchMap(([action, state, user]) => {
                 const data: Partial<any> = {};
-                if (action.type === AdventureActions.updateBadges.type) data['badges'] = state.badges;
+                if (action.type === AdventureActions.updateAchievements.type) data['achievements'] = state.achievements;
+                if (action.type === AdventureActions.updateNpcs.type) data['npcs'] = state.npcs;
+                if (action.type === AdventureActions.updateBonusMalus.type) data['bonusMalus'] = state.bonusMalus;
                 if (action.type === AdventureActions.updateNotes.type) data['notes'] = state.notes;
                 if (action.type === AdventureActions.updatePgs.type) data['pgs'] = state.pgs;
+                if (action.type === AdventureActions.updateAbilities.type) data['abilities'] = state.abilities;
 
                 return from(this.adventureService.updateAdventureEnvironment(user!.uid, state.adventureId!, data)).pipe(
                     map(() => ({ type: '[Adventure] Sync Success' })),

@@ -1,0 +1,43 @@
+<mat-card class="dashboard-card">
+    <mat-card-header>
+        <div mat-card-avatar>
+            <mat-icon color="accent">emoji_events</mat-icon>
+        </div>
+        <mat-card-title>Achievements</mat-card-title>
+        <mat-card-subtitle>Traguardi e Requisiti dell'avventura</mat-card-subtitle>
+        <span class="spacer"></span>
+        <button mat-icon-button color="primary" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+        </button>
+    </mat-card-header>
+    <mat-card-content>
+        @if (achievements$ | async; as achievements) {
+        @if (achievements.length > 0) {
+        <mat-list [@listAnimation]="achievements.length">
+            @for (achievement of achievements; track achievement.id; let i = $index) {
+            <mat-list-item>
+                <mat-icon matListItemIcon color="primary">
+                    stars
+                </mat-icon>
+                <div matListItemTitle>{{ achievement.name }}</div>
+                <div matListItemLine>{{ achievement.description }}</div>
+                <div matListItemMeta class="actions">
+                    <button mat-icon-button (click)="editItem(achievement, i)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="deleteItem(i)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </mat-list-item>
+            }
+        </mat-list>
+        } @else {
+        <div class="empty-state">
+            <p>Nessun achievement presente. Gli achievement servono come requisiti per abilità o ricompense per sfide.
+            </p>
+        </div>
+        }
+        }
+    </mat-card-content>
+</mat-card>

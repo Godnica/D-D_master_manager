@@ -1,11 +1,11 @@
 // pgs.ts
 
 
-import { Badges } from "./badges";
+import { Achievement } from "./achievement";
 
 export interface Pgs {
     name: string,
     player: string,
     level: number,
-    badges?: Badges[],
+    achievements?: Achievement[],
 }

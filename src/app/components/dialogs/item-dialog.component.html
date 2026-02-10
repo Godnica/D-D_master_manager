@@ -1,0 +1,142 @@
+<h2 mat-dialog-title>{{ data.editItem ? 'Modifica' : 'Aggiungi' }} {{ data.type }}</h2>
+<mat-dialog-content>
+    <form [formGroup]="form" class="item-form">
+        <mat-form-field appearance="outline">
+            <mat-label>Nome</mat-label>
+            <input matInput formControlName="name" placeholder="Nome dell'elemento">
+        </mat-form-field>
+
+        <ng-container [ngSwitch]="data.type">
+            <ng-container *ngSwitchCase="'Nota'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Contenuto</mat-label>
+                    <textarea matInput formControlName="content" rows="4"></textarea>
+                </mat-form-field>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'Achievement'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Descrizione</mat-label>
+                    <textarea matInput formControlName="description"></textarea>
+                </mat-form-field>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'BonusMalus'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Descrizione</mat-label>
+                    <textarea matInput formControlName="description"></textarea>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Tipo</mat-label>
+                    <mat-select formControlName="type">
+                        <mat-option value="advantage">Bonus (Vantaggio)</mat-option>
+                        <mat-option value="disadvantage">Malus (Svantaggio)</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'Pg'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Giocatore</mat-label>
+                    <input matInput formControlName="player">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Livello</mat-label>
+                    <input matInput type="number" formControlName="level">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Achievements Posseduti</mat-label>
+                    <mat-select formControlName="achievements" multiple [compareWith]="compareById">
+                        @for (ach of achievements$ | async; track ach.id) {
+                        <mat-option [value]="ach">{{ ach.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'Prova'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Descrizione</mat-label>
+                    <textarea matInput formControlName="description"></textarea>
+                </mat-form-field>
+                <div class="row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Skill</mat-label>
+                        <mat-select formControlName="skill">
+                            @for (skill of skillsList; track skill) {
+                            <mat-option [value]="skill">
+                                <span [style.color]="getCharacteristicColorForSkill(skill)"
+                                    style="margin-right: 8px;">●</span>
+                                {{ skill }}
+                            </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                        <mat-label>CD (Difficoltà)</mat-label>
+                        <input matInput type="number" formControlName="cd">
+                    </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Achievements Richiesti</mat-label>
+                    <mat-select formControlName="requiredAchievements" multiple [compareWith]="compareById">
+                        @for (ach of achievements$ | async; track ach.id) {
+                        <mat-option [value]="ach">{{ ach.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Achievements Ricompensati</mat-label>
+                    <mat-select formControlName="rewardedAchievements" multiple [compareWith]="compareById">
+                        @for (ach of achievements$ | async; track ach.id) {
+                        <mat-option [value]="ach">{{ ach.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                @if (form.get('skill')?.value) {
+                <div class="characteristic-info"
+                    [style.border-left]="'4px solid ' + getCharacteristicColorForSkill(form.get('skill')?.value)">
+                    Caratteristica legata: <strong
+                        [style.color]="getCharacteristicColorForSkill(form.get('skill')?.value)">{{
+                        getCharacteristicForSkill(form.get('skill')?.value) }}</strong>
+                </div>
+                }
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'Png'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Descrizione</mat-label>
+                    <textarea matInput formControlName="description" rows="3"></textarea>
+                </mat-form-field>
+
+                <div class="image-section">
+                    <mat-form-field appearance="outline">
+                        <mat-label>URL Immagine</mat-label>
+                        <input matInput formControlName="image">
+                    </mat-form-field>
+                    <button type="button" mat-stroked-button color="accent" class="generate-btn">
+                        <mat-icon>auto_awesome</mat-icon>
+                        AI Generate
+                    </button>
+                </div>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Template Abilità</mat-label>
+                    <mat-select formControlName="abilities" multiple [compareWith]="compareById">
+                        @for (ab of abilities$ | async; track ab.id) {
+                        <mat-option [value]="ab">{{ ab.name }}</mat-option>
+                        }
+                    </mat-select>
+                    <mat-hint>Seleziona le abilità che questo NPC può compiere</mat-hint>
+                </mat-form-field>
+            </ng-container>
+        </ng-container>
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Annulla</button>
+    <button mat-raised-button color="primary" [disabled]="form.invalid" (click)="onSave()">Salva</button>
+</mat-dialog-actions>

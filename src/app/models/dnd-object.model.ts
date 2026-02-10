@@ -40,6 +40,13 @@ export interface DndObject {
 }
 
 
+import { Achievement } from '../interfaces/achievement';
+import { BonusMalus } from '../interfaces/bonus-malus';
+import { NPC } from '../interfaces/npc';
+import { Notes } from '../interfaces/notes';
+import { Pgs } from '../interfaces/pgs';
+import { Ability } from '../interfaces/abilities';
+
 export interface Adventure extends DndObject {
     type: DndObjectType.ADVENTURE;
     title: string;
@@ -47,9 +54,12 @@ export interface Adventure extends DndObject {
     numberOfPlayers: number;
     pg: PG[]; // Keep for compatibility or remove later if fully replaced
     difficulty: Difficulty;
-    badges?: any[]; // Using any for now to avoid circular or complex imports here, or import them
-    notes?: any[];
-    pgs?: any[];
+    achievements?: Achievement[];
+    bonusMalus?: BonusMalus[];
+    npcs?: NPC[];
+    notes?: Notes[];
+    pgs?: Pgs[];
+    abilities?: Ability[];
 }
 
 export interface PG {

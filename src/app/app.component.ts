@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,7 +34,19 @@ import { AuthService } from './services/auth.service';
 export class AppComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
+  isDashboard = false;
+
+  constructor() {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        // Only hide if we are in a specific adventure dashboard
+        this.isDashboard = event.urlAfterRedirects.includes('/adventures/') &&
+          event.urlAfterRedirects.split('/').length > 2;
+      }
+    });
+  }
   ngOnInit() {
     // Listen for authentication state changes
     this.authService.user$.subscribe(user => {

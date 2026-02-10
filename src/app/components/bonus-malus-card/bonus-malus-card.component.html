@@ -1,0 +1,42 @@
+<mat-card class="dashboard-card">
+    <mat-card-header>
+        <div mat-card-avatar>
+            <mat-icon color="accent">exposure</mat-icon>
+        </div>
+        <mat-card-title>Bonus & Malus</mat-card-title>
+        <mat-card-subtitle>Effetti attivi nell'avventura</mat-card-subtitle>
+        <span class="spacer"></span>
+        <button mat-icon-button color="primary" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+        </button>
+    </mat-card-header>
+    <mat-card-content>
+        @if (bonusMalus$ | async; as bonusMalus) {
+        @if (bonusMalus.length > 0) {
+        <mat-list [@listAnimation]="bonusMalus.length">
+            @for (item of bonusMalus; track item.id; let i = $index) {
+            <mat-list-item>
+                <mat-icon matListItemIcon [style.color]="item.type === 'advantage' ? '#2e7d32' : '#d32f2f'">
+                    {{ item.type === 'advantage' ? 'add_circle' : 'remove_circle' }}
+                </mat-icon>
+                <div matListItemTitle>{{ item.name }}</div>
+                <div matListItemLine>{{ item.description }}</div>
+                <div matListItemMeta class="actions">
+                    <button mat-icon-button (click)="editItem(item, i)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="deleteItem(i)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </mat-list-item>
+            }
+        </mat-list>
+        } @else {
+        <div class="empty-state">
+            <p>Nessun bonus o malus attivo. Questi effetti possono influenzare le prove abilità.</p>
+        </div>
+        }
+        }
+    </mat-card-content>
+</mat-card>

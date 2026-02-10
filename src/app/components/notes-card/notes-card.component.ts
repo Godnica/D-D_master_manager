@@ -25,72 +25,8 @@ import { take } from 'rxjs/operators';
     MatListModule,
     MatDialogModule
   ],
-  template: `
-    <mat-card class="dashboard-card">
-      <mat-card-header>
-        <div mat-card-avatar>
-          <mat-icon color="primary">description</mat-icon>
-        </div>
-        <mat-card-title>Note</mat-card-title>
-        <mat-card-subtitle>Appunti del Master</mat-card-subtitle>
-        <span class="spacer"></span>
-        <button mat-icon-button color="primary" (click)="addItem()">
-          <mat-icon>add</mat-icon>
-        </button>
-      </mat-card-header>
-      <mat-card-content>
-        @if (notes$ | async; as notes) {
-          @if (notes.length > 0) {
-            <mat-list>
-              @for (note of notes; track note.name; let i = $index) {
-                <mat-list-item>
-                  <div matListItemTitle>{{ note.name }}</div>
-                  <div matListItemLine class="note-content">{{ note.content }}</div>
-                  <div matListItemMeta class="actions">
-                    <button mat-icon-button (click)="editItem(note, i)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-icon-button color="warn" (click)="deleteItem(i)">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </mat-list-item>
-              }
-            </mat-list>
-          } @else {
-            <div class="empty-state">
-              <p>Nessuna nota presente. Usa questo spazio per appuntare dettagli importanti sull'avventura.</p>
-            </div>
-          }
-        }
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [`
-    .dashboard-card {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-    .spacer {
-      flex: 1 1 auto;
-    }
-    .empty-state {
-      padding: 24px;
-      text-align: center;
-      color: #6c757d;
-      font-size: 0.9rem;
-    }
-    .note-content {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 300px;
-    }
-    .actions {
-      display: flex;
-    }
-  `]
+  templateUrl: './notes-card.component.html',
+  styleUrl: './notes-card.component.scss'
 })
 export class NotesCardComponent {
   private store = inject(Store);

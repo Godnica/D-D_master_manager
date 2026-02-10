@@ -1,23 +1,32 @@
 import { createReducer, on } from '@ngrx/store';
 import * as AdventureActions from './adventure.actions';
-import { Badges } from '../../interfaces/badges';
+import { Achievement } from '../../interfaces/achievement';
+import { BonusMalus } from '../../interfaces/bonus-malus';
+import { NPC } from '../../interfaces/npc';
 import { Notes } from '../../interfaces/notes';
 import { Pgs } from '../../interfaces/pgs';
+import { Ability } from '../../interfaces/abilities';
 
 export interface AdventureState {
     adventureId: string | null;
-    badges: Badges[];
+    achievements: Achievement[];
+    bonusMalus: BonusMalus[];
+    npcs: NPC[];
     notes: Notes[];
     pgs: Pgs[];
+    abilities: Ability[];
     isLoading: boolean;
     error: any;
 }
 
 export const initialState: AdventureState = {
     adventureId: null,
-    badges: [],
+    achievements: [],
+    bonusMalus: [],
+    npcs: [],
     notes: [],
     pgs: [],
+    abilities: [],
     isLoading: false,
     error: null
 };
@@ -29,16 +38,27 @@ export const adventureReducer = createReducer(
         adventureId,
         isLoading: true
     })),
-    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { badges, notes, pgs }) => ({
+    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { achievements, bonusMalus, npcs, notes, pgs, abilities }) => ({
         ...state,
-        badges,
+        achievements,
+        bonusMalus: bonusMalus || [],
+        npcs: npcs || [],
         notes,
         pgs,
+        abilities: abilities || [],
         isLoading: false
     })),
-    on(AdventureActions.updateBadges, (state, { badges }) => ({
+    on(AdventureActions.updateAchievements, (state, { achievements }) => ({
         ...state,
-        badges
+        achievements
+    })),
+    on(AdventureActions.updateNpcs, (state, { npcs }) => ({
+        ...state,
+        npcs
+    })),
+    on(AdventureActions.updateBonusMalus, (state, { bonusMalus }) => ({
+        ...state,
+        bonusMalus
     })),
     on(AdventureActions.updateNotes, (state, { notes }) => ({
         ...state,
@@ -47,5 +67,9 @@ export const adventureReducer = createReducer(
     on(AdventureActions.updatePgs, (state, { pgs }) => ({
         ...state,
         pgs
+    })),
+    on(AdventureActions.updateAbilities, (state, { abilities }) => ({
+        ...state,
+        abilities
     }))
 );

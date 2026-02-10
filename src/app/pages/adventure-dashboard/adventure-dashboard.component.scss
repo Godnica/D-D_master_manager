@@ -4,35 +4,48 @@
     .sidebar {
         width: 280px;
         background: #ffffff;
-        border-right: 1px solid rgba(0, 0, 0, 0.08);
-        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02);
+        border: none; // Remove standard border to eliminate white line
+        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05); // Use shadow instead of border
         overflow-x: hidden;
+        z-index: 10;
 
         .sidebar-header {
-            padding: 32px 24px;
-            text-align: center;
-            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            padding: 32px 16px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            background: #1a1a1f;
+            color: white;
+            position: relative;
+            z-index: 10;
 
-            h3 {
-                margin: 0;
-                font-weight: 600;
-                color: #2c3e50;
-                font-size: 1.2rem;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+            .dnd-logo {
+                width: 90px;
+                height: auto;
+                filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.4));
             }
 
-            p {
-                margin: 6px 0 0;
-                font-size: 0.75rem;
-                color: #ff4081;
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 2px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+            .title-container {
+                text-align: center;
+
+                h3 {
+                    margin: 0;
+                    font-weight: 800;
+                    color: #ffffff;
+                    font-size: 0.9rem;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                }
+
+                p {
+                    margin: 4px 0 0;
+                    font-size: 0.6rem;
+                    color: #ef4444;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 2px;
+                }
             }
         }
 
@@ -45,49 +58,90 @@
                 height: 48px;
                 transition: all 0.2s ease;
 
+                .section-icon {
+                    font-size: 22px;
+                    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                }
+
                 &:hover {
                     background: rgba(0, 0, 0, 0.04);
+                    transform: translateX(8px);
+
+                    .section-icon {
+                        color: #ef4444;
+                        transform: scale(1.2) rotate(-5deg);
+                    }
                 }
 
                 &.active-link {
-                    background: linear-gradient(90deg, #3f51b5 0%, #5c6bc0 100%);
+                    background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
                     color: white !important;
-                    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.3);
+                    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+                    transform: translateX(6px);
 
-                    mat-icon {
-                        color: white;
+                    .section-icon {
+                        color: white !important;
                     }
                 }
             }
         }
 
-        .sidebar-footer {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            padding: 16px;
-            border-top: 1px solid rgba(0, 0, 0, 0.05);
-            background: #fafafa;
-        }
+        // Removed sidebar footer as requested
     }
 
     .main-content {
+        background: #fdfdfd;
+        position: relative;
+        // Strong black inset shadow on all edges as requested
+        box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+
         .spacer {
             flex: 1 1 auto;
         }
 
+        .main-toolbar {
+            background: #1a1a1f !important;
+            color: white !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+            .toolbar-title {
+                font-family: 'Inter', sans-serif;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                color: #ffffff;
+                text-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            }
+
+            button {
+                color: white;
+            }
+        }
+
         .content-wrapper {
-            padding: 24px;
+            padding: 32px;
+            min-height: calc(100% - 64px);
+            background: #f4f7f6;
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.03);
 
             .dashboard-grid {
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-                gap: 24px;
+                gap: 32px;
+                padding: 8px;
                 margin-bottom: 32px;
             }
 
             .grid-item {
                 min-height: 400px;
+                transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+                &:hover {
+                    transform: translateY(-8px);
+                    filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.1));
+                    z-index: 10;
+                }
             }
         }
 
@@ -96,21 +150,31 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 48px;
+            padding: 64px;
             color: #6c757d;
             text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            margin: 40px auto;
+            max-width: 600px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(10px);
 
             .welcome-icon {
-                font-size: 48px;
-                width: 48px;
-                height: 48px;
-                margin-bottom: 16px;
-                opacity: 0.3;
+                font-size: 80px;
+                width: 80px;
+                height: 80px;
+                margin-bottom: 24px;
+                color: #ef4444;
+                opacity: 0.8;
+                animation: pulse 3s infinite ease-in-out;
             }
 
             h3 {
-                margin: 0 0 8px;
-                color: #2c3e50;
+                margin: 0 0 12px;
+                color: #232323;
+                font-size: 1.6rem;
+                font-weight: 700;
             }
         }
     }
@@ -122,3 +186,22 @@
     align-items: center;
     height: 100vh;
 }
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+}
+
+// Removed duplicate toolbar styles as they are now inside .main-content

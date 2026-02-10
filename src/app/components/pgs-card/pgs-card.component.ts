@@ -14,6 +14,8 @@ import { ConfirmDialogComponent } from '../dialogs/confirm-dialog.component';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 
+import { MatChipsModule } from '@angular/material/chips';
+
 @Component({
   selector: 'app-pgs-card',
   standalone: true,
@@ -23,68 +25,11 @@ import { take } from 'rxjs/operators';
     MatButtonModule,
     MatIconModule,
     MatListModule,
-    MatDialogModule
+    MatDialogModule,
+    MatChipsModule
   ],
-  template: `
-    <mat-card class="dashboard-card">
-      <mat-card-header>
-        <div mat-card-avatar>
-          <mat-icon color="warn">groups</mat-icon>
-        </div>
-        <mat-card-title>Player Characters (PGs)</mat-card-title>
-        <mat-card-subtitle>Eroi dell'avventura</mat-card-subtitle>
-        <span class="spacer"></span>
-        <button mat-icon-button color="primary" (click)="addItem()">
-          <mat-icon>add</mat-icon>
-        </button>
-      </mat-card-header>
-      <mat-card-content>
-        @if (pgs$ | async; as pgs) {
-          @if (pgs.length > 0) {
-            <mat-list>
-              @for (pg of pgs; track pg.name; let i = $index) {
-                <mat-list-item>
-                  <div matListItemTitle>{{ pg.name }}</div>
-                  <div matListItemLine>Giocatore: {{ pg.player }} | Livello: {{ pg.level }}</div>
-                  <div matListItemMeta class="actions">
-                    <button mat-icon-button (click)="editItem(pg, i)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-icon-button color="warn" (click)="deleteItem(i)">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </mat-list-item>
-              }
-            </mat-list>
-          } @else {
-            <div class="empty-state">
-              <p>Nessun personaggio giocante. Aggiungi i PG che partecipano a questa avventura.</p>
-            </div>
-          }
-        }
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [`
-    .dashboard-card {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-    .spacer {
-      flex: 1 1 auto;
-    }
-    .empty-state {
-      padding: 24px;
-      text-align: center;
-      color: #6c757d;
-      font-size: 0.9rem;
-    }
-    .actions {
-      display: flex;
-    }
-  `]
+  templateUrl: './pgs-card.component.html',
+  styleUrl: './pgs-card.component.scss'
 })
 export class PgsCardComponent {
   private store = inject(Store);

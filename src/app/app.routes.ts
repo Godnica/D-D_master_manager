@@ -18,7 +18,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/adventure-dashboard/adventure-dashboard.component').then(m => m.AdventureDashboardComponent),
         canActivate: [authGuard],
         children: [
-            // Sub-sections will be added here
+            {
+                path: 'prove',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/skill-checks/skill-checks.component').then(m => m.SkillChecksComponent)
+            }
         ]
     }
 ];

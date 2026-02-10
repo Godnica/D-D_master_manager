@@ -1,0 +1,69 @@
+<div class="section-container">
+    <mat-card class="dashboard-card">
+        <mat-card-header>
+            <div mat-card-avatar>
+                <mat-icon color="accent">casino</mat-icon>
+            </div>
+            <mat-card-title>Prove Abilità</mat-card-title>
+            <mat-card-subtitle>Gestione delle prove e difficoltà (CD)</mat-card-subtitle>
+            <span class="spacer"></span>
+            <button mat-icon-button color="primary" (click)="addItem()">
+                <mat-icon>add</mat-icon>
+            </button>
+        </mat-card-header>
+        <mat-card-content>
+            @if (abilities$ | async; as abilities) {
+            @if (abilities.length > 0) {
+            <mat-list>
+                @for (ability of abilities; track ability.name; let i = $index) {
+                <mat-list-item>
+                    <div matListItemTitle class="ability-title">
+                        {{ ability.name }}
+                        <span class="cd-badge">CD {{ ability.cd }}</span>
+                    </div>
+                    <div matListItemLine>{{ ability.description }}</div>
+                    <div matListItemLine class="skill-info">
+                        <strong>{{ ability.skill }}</strong> (<span
+                            [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
+                    </div>
+                    @if (ability.requiredAchievements?.length || ability.rewardedAchievements?.length) {
+                    <div matListItemLine class="achievements-inline">
+                        @if (ability.requiredAchievements?.length) {
+                        <span class="ach-label">Richiede:</span>
+                        <mat-chip-set class="ach-chips">
+                            @for (ach of ability.requiredAchievements; track ach.id) {
+                            <mat-chip highlighted color="accent" class="small-chip">{{ ach.name }}</mat-chip>
+                            }
+                        </mat-chip-set>
+                        }
+                        @if (ability.rewardedAchievements?.length) {
+                        <span class="ach-label">Premia:</span>
+                        <mat-chip-set class="ach-chips">
+                            @for (ach of ability.rewardedAchievements; track ach.id) {
+                            <mat-chip highlighted color="primary" class="small-chip">{{ ach.name }}</mat-chip>
+                            }
+                        </mat-chip-set>
+                        }
+                    </div>
+                    }
+                    <div matListItemMeta class="actions">
+                        <button mat-icon-button (click)="editItem(ability, i)">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" (click)="deleteItem(i)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                </mat-list-item>
+                }
+            </mat-list>
+            } @else {
+            <div class="empty-state">
+                <p>Nessuna prova di abilità configurata. Aggiungi una prova per definire una sfida per i tuoi giocatori.
+                </p>
+            </div>
+            }
+            }
+        </mat-card-content>
+    </mat-card>
+</div>

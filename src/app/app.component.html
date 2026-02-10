@@ -1,8 +1,10 @@
+@if (!isDashboard) {
 <mat-toolbar color="primary" class="main-toolbar">
   <mat-icon class="app-icon">shield</mat-icon>
   <span class="toolbar-title">Dungeon Master's Manager</span>
   <span class="spacer"></span>
   <app-user-menu></app-user-menu>
 </mat-toolbar>
+}
 
 <router-outlet />

@@ -1,35 +1,39 @@
 @if (adventure$ | async; as adventure) {
 <mat-sidenav-container class="dashboard-container">
     <mat-sidenav mode="side" opened class="sidebar">
-        <div class="sidebar-header">
-            <h3>{{ adventure.title }}</h3>
-            <p>Master Dashboard</p>
+        <div class="sidebar-header" #logo>
+            <img src="assets/images/dnd-logo.png" alt="D&D Logo" class="dnd-logo">
+            <div class="title-container">
+                <h3>{{ adventure.title }}</h3>
+                <p>Master Dashboard</p>
+            </div>
         </div>
-        <mat-divider></mat-divider>
+        <!-- Removed divider to clear the white line as requested -->
         <mat-nav-list>
             @for (section of sections; track section.id) {
-            <a mat-list-item [routerLink]="['/adventures', adventure.id, section.id]" routerLinkActive="active-link">
-                <mat-icon matListItemIcon>{{ section.icon }}</mat-icon>
-                <div matListItemTitle>{{ section.name }}</div>
+            <a mat-list-item [routerLink]="['/adventures', adventure.id, section.id]" routerLinkActive="active-link"
+                #navItem>
+                <mat-icon matListItemIcon class="section-icon">{{ section.icon }}</mat-icon>
+                <div matListItemTitle class="section-title">{{ section.name }}</div>
             </a>
             }
         </mat-nav-list>
 
-        <div class="sidebar-footer">
-            <button mat-button [routerLink]="['/adventures']">
-                <mat-icon>arrow_back</mat-icon>
-                Torna alle Avventure
-            </button>
-        </div>
     </mat-sidenav>
 
     <mat-sidenav-content class="main-content">
-        <mat-toolbar color="primary">
-            <span>{{ adventure.title }}</span>
+        <mat-toolbar class="main-toolbar">
+            <span class="toolbar-title">{{ adventure.title }}</span>
+            @if (!isRoot) {
+            <button mat-icon-button [routerLink]="['/adventures', adventure.id]" matTooltip="Home Dashboard">
+                <mat-icon>home</mat-icon>
+            </button>
+            }
             <span class="spacer"></span>
             <button mat-icon-button>
                 <mat-icon>settings</mat-icon>
             </button>
+            <app-user-menu></app-user-menu>
         </mat-toolbar>
 
         <div class="content-wrapper">
@@ -37,19 +41,25 @@
 
             <!-- Default view if no section selected -->
             @if (this.route.children.length === 0) {
-            <div class="dashboard-grid">
+            <div class="dashboard-grid" [@listAnimation]="adventure">
                 <div class="grid-item">
                     <app-notes-card></app-notes-card>
                 </div>
                 <div class="grid-item">
-                    <app-badges-card></app-badges-card>
+                    <app-achievements-card></app-achievements-card>
+                </div>
+                <div class="grid-item">
+                    <app-bonus-malus-card></app-bonus-malus-card>
                 </div>
                 <div class="grid-item">
                     <app-pgs-card></app-pgs-card>
                 </div>
+                <div class="grid-item">
+                    <app-npcs-card></app-npcs-card>
+                </div>
             </div>
 
-            <div class="welcome-message">
+            <div class="welcome-message" #welcomeMessage>
                 <mat-icon class="welcome-icon">auto_awesome</mat-icon>
                 <h3>Seleziona una sezione per i dettagli</h3>
                 <p>Puoi gestire le stanze, i PNG, gli incontri e molto altro dalla barra laterale.</p>

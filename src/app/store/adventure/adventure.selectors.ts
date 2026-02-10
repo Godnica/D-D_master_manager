@@ -3,9 +3,19 @@ import { AdventureState } from './adventure.reducer';
 
 export const selectAdventureState = createFeatureSelector<AdventureState>('adventure');
 
-export const selectBadges = createSelector(
+export const selectAchievements = createSelector(
     selectAdventureState,
-    (state: AdventureState) => state.badges
+    (state: AdventureState) => state.achievements
+);
+
+export const selectBonusMalus = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.bonusMalus
+);
+
+export const selectNpcs = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.npcs
 );
 
 export const selectNotes = createSelector(
@@ -16,6 +26,11 @@ export const selectNotes = createSelector(
 export const selectPgs = createSelector(
     selectAdventureState,
     (state: AdventureState) => state.pgs
+);
+
+export const selectAbilities = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.abilities
 );
 
 export const selectIsLoading = createSelector(

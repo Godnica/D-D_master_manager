@@ -7,6 +7,15 @@ export enum Characteristics {
     CARISMA = "carisma",
 }
 
+export const CharacteristicsColors: Record<Characteristics, string> = {
+    [Characteristics.FORZA]: "#f44336",         // Rosso
+    [Characteristics.DESTREZZA]: "#4caf50",     // Verde
+    [Characteristics.COSTITUZIONE]: "#ffc107",  // Giallo (Ambra per leggibilità)
+    [Characteristics.INTELLIGENZA]: "#2196f3",  // Blu
+    [Characteristics.SAGGEZZA]: "#9c27b0",      // Viola
+    [Characteristics.CARISMA]: "#e91e63",       // Rosa
+};
+
 
 export enum Skills {
     // Forza (FORZA)
@@ -15,7 +24,7 @@ export enum Skills {
     // Destrezza (DESTREZZA)
     ACROBAZIA = "Acrobazia",
     FURTIVITA = "Furtività",
-    MANOLIBERA = "Manoliberismo", // Sleight of Hand
+    RAPIDITADIMANO = "Rapidità di mano", // Sleight of Hand
 
     // Intelligenza (INTELLIGENZA)
     ARCANO = "Arcano", // Arcana
@@ -45,7 +54,7 @@ export const SkillsToCharacteristics: Record<Skills, Characteristics> = {
     // Destrezza
     [Skills.ACROBAZIA]: Characteristics.DESTREZZA,
     [Skills.FURTIVITA]: Characteristics.DESTREZZA,
-    [Skills.MANOLIBERA]: Characteristics.DESTREZZA,
+    [Skills.RAPIDITADIMANO]: Characteristics.DESTREZZA,
 
     // Intelligenza
     [Skills.ARCANO]: Characteristics.INTELLIGENZA,
