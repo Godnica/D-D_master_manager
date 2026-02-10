@@ -34,3 +34,18 @@ This document tracks the long-term development of the project. It complements th
         - `app.component.scss`: dark `#1a1a1f` toolbar with `#ef4444` accent icon glow.
         - `home.component.scss`: hero section gradient updated from blue to dark/red, CTA button now uses red gradient, feature card icons use red accent, footer section uses dark background.
         - `adventures.component.scss`: page background set to `#f4f7f6`, "Nuova Avventura" button uses red gradient, card hover effects enhanced, difficulty badge colors aligned.
+
+- **Task IDs**: `TASK-021`
+- **Summary**:
+    - Added staggered entrance animations for sidebar navigation items and the footer button using Angular animations (no GSAP).
+    - Disabled sidebar and welcome-message animations when `prefers-reduced-motion: reduce` is enabled.
+    - Removed the GSAP dependency and updated Angular production build settings to avoid external font inlining in restricted network environments.
+
+- **Task IDs**: `TASK-022`
+- **Summary**:
+    - Unified dashboard card styling by making the Notes and Player Characters cards match the rounded look of Achievements and Bonus/Malus (consistent border-radius, shadow, and paddings).
+
+- **Task IDs**: `TASK-023`
+- **Summary**:
+    - Extended the Abilities (Skill Checks) data model and dialog to support optional Bonus/Malus selection, outcome texts (success/failure/critical success/critical failure), and "keep 10" / repeatable toggles.
+    - Improved the Skill Check modal layout (wider dialog, clearer field grouping) and applied distinct styling for optional fields/sections.

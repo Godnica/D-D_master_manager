@@ -7,10 +7,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Store } from '@ngrx/store';
-import { selectAchievements, selectAbilities } from '../../store/adventure/adventure.selectors';
+import { selectAchievements, selectAbilities, selectBonusMalus } from '../../store/adventure/adventure.selectors';
 import { Achievement } from '../../interfaces/achievement';
 import { Ability } from '../../interfaces/abilities';
+import { BonusMalus } from '../../interfaces/bonus-malus';
 import { Observable } from 'rxjs';
 import { Skills, Characteristics, SkillsToCharacteristics, CharacteristicsColors } from '../../constants/characteristics';
 
@@ -26,6 +28,7 @@ import { Skills, Characteristics, SkillsToCharacteristics, CharacteristicsColors
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    MatCheckboxModule,
     MatIconModule
   ],
   templateUrl: './item-dialog.component.html',
@@ -40,6 +43,7 @@ export class ItemDialogComponent {
   skillsList = Object.values(Skills);
   achievements$: Observable<Achievement[]> = this.store.select(selectAchievements);
   abilities$: Observable<Ability[]> = this.store.select(selectAbilities);
+  bonusMalus$: Observable<BonusMalus[]> = this.store.select(selectBonusMalus);
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { type: string, editItem?: any }) {
     this.form = this.createForm();
@@ -78,11 +82,19 @@ export class ItemDialogComponent {
     } else if (this.data.type === 'Prova') {
       return this.fb.group({
         ...baseForm,
+        id: [this.data.editItem?.id || ''],
         description: ['', Validators.required],
         skill: [null, Validators.required],
         cd: [10, [Validators.required, Validators.min(0)]],
+        ripetibile: [false],
+        mantieni10: [false],
+        successo: [''],
+        fallimento: [''],
+        successoCritico: [''],
+        fallimentoCritico: [''],
         requiredAchievements: [[]],
-        rewardedAchievements: [[]]
+        rewardedAchievements: [[]],
+        bonusMalus: [[]]
       });
     } else if (this.data.type === 'Png') {
       return this.fb.group({
@@ -127,6 +139,9 @@ export class ItemDialogComponent {
           result.id = prefix + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
         }
       } else if (this.data.type === 'Prova') {
+        if (!result.id) {
+          result.id = 'ab_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+        }
         result.characteristic = SkillsToCharacteristics[result.skill as Skills];
       }
       this.dialogRef.close(result);

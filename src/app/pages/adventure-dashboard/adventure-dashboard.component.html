@@ -8,30 +8,32 @@
                 <p>Master Dashboard</p>
             </div>
         </div>
-        <!-- Removed divider to clear the white line as requested -->
-        <mat-nav-list>
-            <!-- TASK-014: Add Home button -->
-            <a mat-list-item [routerLink]="['/adventures', adventure.id]" routerLinkActive="active-link"
-                [routerLinkActiveOptions]="{ exact: true }" #navItem>
-                <mat-icon matListItemIcon class="section-icon">dashboard</mat-icon>
-                <div matListItemTitle class="section-title">Home</div>
-            </a>
+        <div class="sidebar-nav" [@.disabled]="prefersReducedMotion" @sidebarNavStagger>
+            <!-- Removed divider to clear the white line as requested -->
+            <mat-nav-list>
+                <!-- TASK-014: Add Home button -->
+                <a mat-list-item class="sidebar-nav-item" [routerLink]="['/adventures', adventure.id]"
+                    routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+                    <mat-icon matListItemIcon class="section-icon">dashboard</mat-icon>
+                    <div matListItemTitle class="section-title">Home</div>
+                </a>
 
-            @for (section of sections; track section.id) {
-            <a mat-list-item [routerLink]="['/adventures', adventure.id, section.id]" routerLinkActive="active-link"
-                #navItem>
-                <mat-icon matListItemIcon class="section-icon">{{ section.icon }}</mat-icon>
-                <div matListItemTitle class="section-title">{{ section.name }}</div>
-            </a>
-            }
-        </mat-nav-list>
+                @for (section of sections; track section.id) {
+                <a mat-list-item class="sidebar-nav-item" [routerLink]="['/adventures', adventure.id, section.id]"
+                    routerLinkActive="active-link">
+                    <mat-icon matListItemIcon class="section-icon">{{ section.icon }}</mat-icon>
+                    <div matListItemTitle class="section-title">{{ section.name }}</div>
+                </a>
+                }
+            </mat-nav-list>
 
-        <!-- TASK-015: Restore Back button -->
-        <div class="sidebar-footer">
-            <button mat-button [routerLink]="['/adventures']">
-                <mat-icon>arrow_back</mat-icon>
-                Torna alle Avventure
-            </button>
+            <!-- TASK-015: Restore Back button -->
+            <div class="sidebar-footer">
+                <button mat-button [routerLink]="['/adventures']">
+                    <mat-icon>arrow_back</mat-icon>
+                    Torna alle Avventure
+                </button>
+            </div>
         </div>
 
     </mat-sidenav>
@@ -72,7 +74,7 @@
                 <!-- Removed NPC card as requested in TASK-017 -->
             </div>
 
-            <div class="welcome-message" #welcomeMessage>
+            <div class="welcome-message" [@.disabled]="prefersReducedMotion" @fadeSlide>
                 <mat-icon class="welcome-icon">auto_awesome</mat-icon>
                 <h3>Seleziona una sezione per i dettagli</h3>
                 <p>Puoi gestire le stanze, i PNG, gli incontri e molto altro dalla barra laterale.</p>

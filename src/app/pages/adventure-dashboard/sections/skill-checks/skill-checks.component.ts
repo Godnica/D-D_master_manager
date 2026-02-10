@@ -43,7 +43,8 @@ export class SkillChecksComponent {
   addItem() {
     const dialogRef = this.dialog.open(ItemDialogComponent, {
       data: { type: 'Prova' },
-      width: '450px'
+      width: '860px',
+      maxWidth: '92vw'
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -60,7 +61,8 @@ export class SkillChecksComponent {
   editItem(item: Ability, index: number) {
     const dialogRef = this.dialog.open(ItemDialogComponent, {
       data: { type: 'Prova', editItem: item },
-      width: '450px'
+      width: '860px',
+      maxWidth: '92vw'
     });
 
     dialogRef.afterClosed().subscribe(result => {

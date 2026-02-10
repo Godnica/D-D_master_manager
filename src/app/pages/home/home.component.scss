@@ -23,7 +23,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a1f 0%, #2a2a32 50%, #1a1a1f 100%);
     align-items: center;
     justify-content: center;
     gap: 48px;
-    overflow: auto;
+    overflow: hidden;
     position: relative;
 
     // Decorative background element

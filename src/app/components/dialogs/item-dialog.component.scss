@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: 16px;
     padding-top: 8px;
-    min-width: 400px;
+    width: 100%;
 }
 
 .row {
@@ -11,8 +11,79 @@
     gap: 16px;
 }
 
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 640px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.required-grid {
+    margin-top: 4px;
+}
+
 mat-form-field {
     width: 100%;
+}
+
+.dot {
+    margin-right: 8px;
+}
+
+.optional-section {
+    padding: 12px;
+    border-radius: 14px;
+    background: #fafafc;
+    border: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.section-subtitle {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 12px 0 8px;
+}
+
+.toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 4px 4px 12px;
+}
+
+.optional-field {
+    // Visual cue: optional fields are subtly tinted.
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    padding: 6px 10px 2px;
+}
+
+.bm-dot {
+    margin-right: 8px;
+    font-size: 0.9rem;
+    opacity: 0.85;
+
+    &.advantage {
+        color: #16a34a;
+    }
+
+    &.disadvantage {
+        color: #dc2626;
+    }
 }
 
 .characteristic-info {

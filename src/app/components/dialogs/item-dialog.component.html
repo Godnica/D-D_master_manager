@@ -59,14 +59,13 @@
                     <mat-label>Descrizione</mat-label>
                     <textarea matInput formControlName="description"></textarea>
                 </mat-form-field>
-                <div class="row">
+                <div class="grid-2 required-grid">
                     <mat-form-field appearance="outline">
                         <mat-label>Skill</mat-label>
                         <mat-select formControlName="skill">
                             @for (skill of skillsList; track skill) {
                             <mat-option [value]="skill">
-                                <span [style.color]="getCharacteristicColorForSkill(skill)"
-                                    style="margin-right: 8px;">●</span>
+                                <span [style.color]="getCharacteristicColorForSkill(skill)" class="dot">●</span>
                                 {{ skill }}
                             </mat-option>
                             }
@@ -78,23 +77,72 @@
                     </mat-form-field>
                 </div>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Achievements Richiesti</mat-label>
-                    <mat-select formControlName="requiredAchievements" multiple [compareWith]="compareById">
-                        @for (ach of achievements$ | async; track ach.id) {
-                        <mat-option [value]="ach">{{ ach.name }}</mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
+                <div class="optional-section">
+                    <div class="section-title">Optional</div>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Achievements Ricompensati</mat-label>
-                    <mat-select formControlName="rewardedAchievements" multiple [compareWith]="compareById">
-                        @for (ach of achievements$ | async; track ach.id) {
-                        <mat-option [value]="ach">{{ ach.name }}</mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
+                    <div class="toggle-row">
+                        <mat-checkbox formControlName="ripetibile">Ripetibile</mat-checkbox>
+                        <mat-checkbox formControlName="mantieni10">Mantieni 10</mat-checkbox>
+                    </div>
+
+                    <div class="grid-2">
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Achievements Richiesti</mat-label>
+                            <mat-select formControlName="requiredAchievements" multiple [compareWith]="compareById">
+                                @for (ach of achievements$ | async; track ach.id) {
+                                <mat-option [value]="ach">{{ ach.name }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Achievements Ricompensati</mat-label>
+                            <mat-select formControlName="rewardedAchievements" multiple [compareWith]="compareById">
+                                @for (ach of achievements$ | async; track ach.id) {
+                                <mat-option [value]="ach">{{ ach.name }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+
+                    <mat-form-field appearance="outline" class="optional-field">
+                        <mat-label>Bonus/Malus</mat-label>
+                        <mat-select formControlName="bonusMalus" multiple [compareWith]="compareById">
+                            @for (bm of bonusMalus$ | async; track bm.id) {
+                            <mat-option [value]="bm">
+                                <span class="bm-dot" [class.advantage]="bm.type === 'advantage'"
+                                    [class.disadvantage]="bm.type === 'disadvantage'">●</span>
+                                {{ bm.name }}
+                            </mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>Optional: applica vantaggi/svantaggi a questa prova</mat-hint>
+                    </mat-form-field>
+
+                    <div class="section-subtitle">Esiti</div>
+                    <div class="grid-2">
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Successo</mat-label>
+                            <textarea matInput formControlName="successo" rows="2"
+                                placeholder="Cosa succede se il tiro riesce"></textarea>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Fallimento</mat-label>
+                            <textarea matInput formControlName="fallimento" rows="2"
+                                placeholder="Cosa succede se il tiro fallisce"></textarea>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Successo Critico</mat-label>
+                            <textarea matInput formControlName="successoCritico" rows="2"
+                                placeholder="Cosa succede con un successo critico"></textarea>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="optional-field">
+                            <mat-label>Fallimento Critico</mat-label>
+                            <textarea matInput formControlName="fallimentoCritico" rows="2"
+                                placeholder="Cosa succede con un fallimento critico"></textarea>
+                        </mat-form-field>
+                    </div>
+                </div>
 
                 @if (form.get('skill')?.value) {
                 <div class="characteristic-info"

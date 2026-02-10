@@ -6,9 +6,7 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 
 | ID | Task | Status | Priority | Assigned |
 |:---|:---|:---:|:---:|:---|
-| TASK-018 | Remove GSAP sidebar-header animation from adventure dashboard | `completed` | `Medium` | Front-end Engineer |
-| TASK-019 | Pin "Back to Adventures" button at the bottom of the sidebar | `completed` | `Medium` | Front-end Engineer |
-| TASK-020 | Unify color theme across Home page and Adventures list to match dashboard | `completed` | `High` | Front-end Engineer |
+
 
 
 ## ✅ Completed Tasks
@@ -32,6 +30,9 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 | TASK-018 | Remove GSAP sidebar-header animation from adventure dashboard | 2026-02-10 | Front-end Engineer |
 | TASK-019 | Pin "Back to Adventures" button at the bottom of the sidebar | 2026-02-10 | Front-end Engineer |
 | TASK-020 | Unify color theme across Home page and Adventures list to match dashboard | 2026-02-10 | Front-end Engineer |
+| TASK-021 | Add entrance animations to sidebar nav items + footer (staggered, reduced-motion-safe), remove GSAP | 2026-02-10 | Codex |
+| TASK-022 | Unify dashboard card styling: make Notes and Player Characters cards rounded like Achievements/Bonus-Malus | 2026-02-10 | Codex |
+| TASK-023 | Enhance Abilities (Skill Checks): optional Bonus/Malus, outcome texts (success/failure/crit), keep-10 toggle, wider/better-structured modal, optional-field styling | 2026-02-10 | Codex |
 
 ---
 

@@ -32,3 +32,19 @@ export const chipAnimation = trigger('chipAnimation', [
             style({ opacity: 1, transform: 'scale(1)' }))
     ])
 ]);
+
+// Sidebar nav entrance animation (staggered).
+// Note: this is intentionally generic and relies on explicit classes in templates.
+export const sidebarNavStagger = trigger('sidebarNavStagger', [
+    transition(':enter', [
+        query('.sidebar-nav-item, .sidebar-footer button', [
+            style({ opacity: 0, transform: 'translateX(-12px)' }),
+            stagger('70ms', [
+                animate(
+                    '320ms cubic-bezier(0.2, 0.9, 0.2, 1)',
+                    style({ opacity: 1, transform: 'translateX(0)' })
+                )
+            ])
+        ], { optional: true })
+    ])
+]);

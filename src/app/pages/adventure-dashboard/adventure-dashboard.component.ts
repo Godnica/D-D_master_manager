@@ -1,7 +1,5 @@
-import { Component, OnInit, AfterViewInit, inject, ElementRef, ViewChild, ViewChildren, QueryList } from '@angular/core';
-import gsap from 'gsap';
-import { trigger, transition, style, animate, query, stagger } from '@angular/animations';
-import { listAnimation, fadeSlide } from '../../animations/common-animations';
+import { Component, OnInit, inject } from '@angular/core';
+import { listAnimation, fadeSlide, sidebarNavStagger } from '../../animations/common-animations';
 import { CommonModule, AsyncPipe } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -10,7 +8,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatDividerModule } from '@angular/material/divider';
 import { Store } from '@ngrx/store';
 import * as AdventureActions from '../../store/adventure/adventure.actions';
 import { AchievementsCardComponent } from '../../components/achievements-card/achievements-card.component';
@@ -22,7 +19,7 @@ import { AdventureService } from '../../services/adventure.service';
 import { AuthService } from '../../services/auth.service';
 import { Adventure } from '../../models/dnd-object.model';
 import { Observable, of } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'app-adventure-dashboard',
@@ -37,7 +34,6 @@ import { switchMap, tap } from 'rxjs/operators';
         MatToolbarModule,
         MatButtonModule,
         MatProgressSpinnerModule,
-        MatDividerModule,
         AchievementsCardComponent,
         BonusMalusCardComponent,
         NotesCardComponent,
@@ -46,11 +42,13 @@ import { switchMap, tap } from 'rxjs/operators';
     ],
     templateUrl: './adventure-dashboard.component.html',
     styleUrl: './adventure-dashboard.component.scss',
-    animations: [listAnimation, fadeSlide]
+    animations: [listAnimation, fadeSlide, sidebarNavStagger]
 })
-export class AdventureDashboardComponent implements OnInit, AfterViewInit {
-    @ViewChild('welcomeMessage') welcomeMessage!: ElementRef;
-    @ViewChildren('navItem', { read: ElementRef }) navItems!: QueryList<ElementRef>;
+export class AdventureDashboardComponent implements OnInit {
+    public prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        !!window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     public route = inject(ActivatedRoute);
     private adventureService = inject(AdventureService);
@@ -88,33 +86,4 @@ export class AdventureDashboardComponent implements OnInit, AfterViewInit {
             })
         );
     }
-
-    ngAfterViewInit() {
-        // Wait for @if to resolve before animating nav items
-        setTimeout(() => this.initGsapAnimations(), 100);
-    }
-
-    private initGsapAnimations() {
-        if (!this.navItems || this.navItems.length === 0) return;
-
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-        tl.from(this.navItems.map(item => item.nativeElement), {
-            duration: 0.8,
-            x: -30,
-            opacity: 0,
-            stagger: 0.1,
-            clearProps: 'all'
-        });
-
-        if (this.welcomeMessage) {
-            tl.from(this.welcomeMessage.nativeElement, {
-                duration: 1,
-                y: 30,
-                opacity: 0,
-                ease: 'power2.out'
-            }, "-=0.4");
-        }
-    }
 }
-

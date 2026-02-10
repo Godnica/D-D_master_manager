@@ -26,6 +26,27 @@
                         <strong>{{ ability.skill }}</strong> (<span
                             [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
                     </div>
+                    @if (ability.mantieni10 || ability.ripetibile || ability.bonusMalus?.length) {
+                    <div matListItemLine class="meta-inline">
+                        @if (ability.mantieni10) {
+                        <span class="meta-pill">Mantieni 10</span>
+                        }
+                        @if (ability.ripetibile) {
+                        <span class="meta-pill">Ripetibile</span>
+                        }
+                        @if (ability.bonusMalus?.length) {
+                        <span class="meta-label">Bonus/Malus:</span>
+                        <mat-chip-set class="bm-chips">
+                            @for (bm of ability.bonusMalus; track bm.id) {
+                            <mat-chip class="small-chip" [class.adv-chip]="bm.type === 'advantage'"
+                                [class.dis-chip]="bm.type === 'disadvantage'">
+                                {{ bm.name }}
+                            </mat-chip>
+                            }
+                        </mat-chip-set>
+                        }
+                    </div>
+                    }
                     @if (ability.requiredAchievements?.length || ability.rewardedAchievements?.length) {
                     <div matListItemLine class="achievements-inline">
                         @if (ability.requiredAchievements?.length) {
@@ -43,6 +64,34 @@
                             <mat-chip highlighted color="primary" class="small-chip">{{ ach.name }}</mat-chip>
                             }
                         </mat-chip-set>
+                        }
+                    </div>
+                    }
+                    @if (ability.successo || ability.fallimento || ability.successoCritico || ability.fallimentoCritico) {
+                    <div matListItemLine class="results-grid">
+                        @if (ability.successo) {
+                        <div class="result-card success">
+                            <div class="result-label">Successo</div>
+                            <div class="result-text">{{ ability.successo }}</div>
+                        </div>
+                        }
+                        @if (ability.fallimento) {
+                        <div class="result-card failure">
+                            <div class="result-label">Fallimento</div>
+                            <div class="result-text">{{ ability.fallimento }}</div>
+                        </div>
+                        }
+                        @if (ability.successoCritico) {
+                        <div class="result-card crit-success">
+                            <div class="result-label">Successo Critico</div>
+                            <div class="result-text">{{ ability.successoCritico }}</div>
+                        </div>
+                        }
+                        @if (ability.fallimentoCritico) {
+                        <div class="result-card crit-failure">
+                            <div class="result-label">Fallimento Critico</div>
+                            <div class="result-text">{{ ability.fallimentoCritico }}</div>
+                        </div>
                         }
                     </div>
                     }
