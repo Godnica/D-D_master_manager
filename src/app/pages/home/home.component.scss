@@ -1,14 +1,15 @@
-// Variables
-$primary-color: #3f51b5;
-$accent-color: #ff4081;
-$dark-bg: #1a1a2e;
+// Variables — unified with dashboard palette
+$primary-dark: #1a1a1f;
+$accent-red: #ef4444;
+$dark-red: #991b1b;
+$content-bg: #f4f7f6;
 $card-bg: #ffffff;
 $text-color: #333;
-$hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+$hero-gradient: linear-gradient(135deg, #1a1a1f 0%, #2a2a32 50%, #1a1a1f 100%);
 
 .main-container {
     min-height: calc(100vh - 64px);
-    background-color: #f5f5f5;
+    background-color: $content-bg;
     display: flex;
     flex-direction: column;
 }
@@ -22,7 +23,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
     align-items: center;
     justify-content: center;
     gap: 48px;
-    overflow: hidden;
+    overflow: auto;
     position: relative;
 
     // Decorative background element
@@ -33,7 +34,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         right: -10%;
         width: 600px;
         height: 600px;
-        background: radial-gradient(circle, rgba(63, 81, 181, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+        background: radial-gradient(circle, rgba($accent-red, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
         border-radius: 50%;
     }
 
@@ -46,7 +47,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             font-weight: 800;
             line-height: 1.2;
             margin-bottom: 24px;
-            background: linear-gradient(to right, #fff, #a5b4fc);
+            background: linear-gradient(to right, #fff, rgba($accent-red, 0.7));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -57,14 +58,16 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             line-height: 1.6;
             opacity: 0.9;
             margin-bottom: 40px;
-            color: #e0e7ff;
+            color: rgba(255, 255, 255, 0.8);
         }
 
         .cta-button {
             padding: 8px 24px;
             font-size: 1.1rem;
             border-radius: 50px;
-            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+            background: linear-gradient(135deg, $accent-red 0%, $dark-red 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba($accent-red, 0.4);
             transition: transform 0.2s, box-shadow 0.2s;
 
             mat-icon {
@@ -73,7 +76,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
 
             &:hover {
                 transform: translateY(-2px);
-                box-shadow: 0 6px 20px rgba(255, 64, 129, 0.6);
+                box-shadow: 0 6px 20px rgba($accent-red, 0.6);
             }
         }
     }
@@ -87,7 +90,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             font-size: 300px;
             width: 300px;
             height: 300px;
-            color: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.04);
             transform: rotate(-15deg);
         }
     }
@@ -105,7 +108,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         text-align: center;
         font-size: 2.5rem;
         margin-bottom: 60px;
-        color: #1a1a2e;
+        color: $primary-dark;
         font-weight: 700;
     }
 
@@ -127,11 +130,11 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         }
 
         .feature-icon-container {
-            background-color: #e8eaf6;
+            background-color: rgba($accent-red, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: $primary-color;
+            color: $accent-red;
         }
 
         mat-card-title {
@@ -152,20 +155,20 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
 
 // CTA Footer
 .cta-footer {
-    background-color: #fff;
+    background-color: $primary-dark;
     padding: 60px 24px;
     text-align: center;
-    border-top: 1px solid #eee;
+    border-top: none;
     margin-top: auto;
 
     h3 {
         font-size: 2rem;
         margin-bottom: 16px;
-        color: #1a1a2e;
+        color: #ffffff;
     }
 
     p {
-        color: #666;
+        color: rgba(255, 255, 255, 0.7);
         font-size: 1.1rem;
     }
 }
@@ -188,7 +191,7 @@ $hero-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         }
 
         .hero-visual {
-            display: none; // Hide giant icon on smaller screens
+            display: none;
         }
     }
 }

@@ -1,15 +1,27 @@
 .dashboard-container {
-    height: calc(100vh - 64px); // Adjust based on main app toolbar height
+    min-height: 100vh;
+    height: 100%;
 
     .sidebar {
         width: 280px;
         background: #ffffff;
-        border: none; // Remove standard border to eliminate white line
-        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05); // Use shadow instead of border
+        border: none;
+        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
         overflow-x: hidden;
         z-index: 10;
+        display: flex;
+        flex-direction: column;
+
+        // Force Angular Material's inner container to use full-height flex layout
+        ::ng-deep .mat-drawer-inner-container {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
         .sidebar-header {
+            width: 100%;
+            box-sizing: border-box;
             padding: 32px 16px 12px;
             display: flex;
             flex-direction: column;
@@ -51,6 +63,7 @@
 
         mat-nav-list {
             padding-top: 16px;
+            flex: 1; // Take remaining space to push footer down            
 
             a {
                 margin: 4px 12px;
@@ -86,15 +99,34 @@
             }
         }
 
-        // Removed sidebar footer as requested
+        // Restore sidebar footer
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            background: #fafafa;
+
+            button {
+                width: 100%;
+                justify-content: flex-start;
+                font-size: 0.85rem;
+                color: #666;
+
+                mat-icon {
+                    margin-right: 8px;
+                }
+            }
+        }
     }
 
     .main-content {
         background: #fdfdfd;
         position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
         // Strong black inset shadow on all edges as requested
         box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
+        overflow-y: auto;
 
         .spacer {
             flex: 1 1 auto;

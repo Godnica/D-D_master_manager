@@ -39,7 +39,17 @@ Each task should follow this format:
 - **Status**: `backlog` | `pending` | `in-progress` | `completed` | `blocked`
 - **Priority**: `Low` | `Medium` | `High` | `Critical`
 
-## 🚦 Guidelines for Agents
+## � Development History
+To maintain a permanent record of the project's evolution, all agents must document their work in `DEVELOPMENT_HISTORY.md`.
+
+### Procedure:
+1.  **When to Update**: After completing a set of related tasks or a major feature.
+2.  **Format**:
+    - **Date**: `YYYY-MM-DD`
+    - **Task IDs**: Reference IDs from `.context/tasks.md`.
+    - **Summary**: Concise description of what was achieved, including key architectural decisions or technical hurdles.
+
+## �🚦 Guidelines for Agents
 - **English Only**: All code comments and documentation MUST be in English.
 - **Visual Excellence**: When creating UI, prioritize premium aesthetics. Avoid generic layouts.
 - **Test Before Completion**: Ensure the application builds and the feature works as expected.

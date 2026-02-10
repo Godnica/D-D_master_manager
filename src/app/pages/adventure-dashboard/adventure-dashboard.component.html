@@ -1,7 +1,7 @@
 @if (adventure$ | async; as adventure) {
 <mat-sidenav-container class="dashboard-container">
     <mat-sidenav mode="side" opened class="sidebar">
-        <div class="sidebar-header" #logo>
+        <div class="sidebar-header">
             <img src="assets/images/dnd-logo.png" alt="D&D Logo" class="dnd-logo">
             <div class="title-container">
                 <h3>{{ adventure.title }}</h3>
@@ -10,6 +10,13 @@
         </div>
         <!-- Removed divider to clear the white line as requested -->
         <mat-nav-list>
+            <!-- TASK-014: Add Home button -->
+            <a mat-list-item [routerLink]="['/adventures', adventure.id]" routerLinkActive="active-link"
+                [routerLinkActiveOptions]="{ exact: true }" #navItem>
+                <mat-icon matListItemIcon class="section-icon">dashboard</mat-icon>
+                <div matListItemTitle class="section-title">Home</div>
+            </a>
+
             @for (section of sections; track section.id) {
             <a mat-list-item [routerLink]="['/adventures', adventure.id, section.id]" routerLinkActive="active-link"
                 #navItem>
@@ -18,6 +25,14 @@
             </a>
             }
         </mat-nav-list>
+
+        <!-- TASK-015: Restore Back button -->
+        <div class="sidebar-footer">
+            <button mat-button [routerLink]="['/adventures']">
+                <mat-icon>arrow_back</mat-icon>
+                Torna alle Avventure
+            </button>
+        </div>
 
     </mat-sidenav>
 
@@ -54,9 +69,7 @@
                 <div class="grid-item">
                     <app-pgs-card></app-pgs-card>
                 </div>
-                <div class="grid-item">
-                    <app-npcs-card></app-npcs-card>
-                </div>
+                <!-- Removed NPC card as requested in TASK-017 -->
             </div>
 
             <div class="welcome-message" #welcomeMessage>

@@ -15,7 +15,6 @@ import { Store } from '@ngrx/store';
 import * as AdventureActions from '../../store/adventure/adventure.actions';
 import { AchievementsCardComponent } from '../../components/achievements-card/achievements-card.component';
 import { BonusMalusCardComponent } from '../../components/bonus-malus-card/bonus-malus-card.component';
-import { NpcsCardComponent } from '../../components/npcs-card/npcs-card.component';
 import { NotesCardComponent } from '../../components/notes-card/notes-card.component';
 import { PgsCardComponent } from '../../components/pgs-card/pgs-card.component';
 import { UserMenuComponent } from '../../components/user-menu.component';
@@ -41,7 +40,6 @@ import { switchMap, tap } from 'rxjs/operators';
         MatDividerModule,
         AchievementsCardComponent,
         BonusMalusCardComponent,
-        NpcsCardComponent,
         NotesCardComponent,
         PgsCardComponent,
         UserMenuComponent
@@ -51,7 +49,6 @@ import { switchMap, tap } from 'rxjs/operators';
     animations: [listAnimation, fadeSlide]
 })
 export class AdventureDashboardComponent implements OnInit, AfterViewInit {
-    @ViewChild('logo') logo!: ElementRef;
     @ViewChild('welcomeMessage') welcomeMessage!: ElementRef;
     @ViewChildren('navItem', { read: ElementRef }) navItems!: QueryList<ElementRef>;
 
@@ -93,28 +90,22 @@ export class AdventureDashboardComponent implements OnInit, AfterViewInit {
     }
 
     ngAfterViewInit() {
-        this.initGsapAnimations();
+        // Wait for @if to resolve before animating nav items
+        setTimeout(() => this.initGsapAnimations(), 100);
     }
 
     private initGsapAnimations() {
-        // Timeline for sidebar entrance
+        if (!this.navItems || this.navItems.length === 0) return;
+
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        tl.from(this.logo.nativeElement, {
-            duration: 1.2,
-            y: -50,
+        tl.from(this.navItems.map(item => item.nativeElement), {
+            duration: 0.8,
+            x: -30,
             opacity: 0,
-            scale: 0.8,
-            rotation: -10,
-            ease: 'back.out(1.7)'
-        })
-            .from(this.navItems.map(item => item.nativeElement), {
-                duration: 0.8,
-                x: -30,
-                opacity: 0,
-                stagger: 0.1,
-                clearProps: 'all'
-            }, "-=0.6");
+            stagger: 0.1,
+            clearProps: 'all'
+        });
 
         if (this.welcomeMessage) {
             tl.from(this.welcomeMessage.nativeElement, {
@@ -126,3 +117,4 @@ export class AdventureDashboardComponent implements OnInit, AfterViewInit {
         }
     }
 }
+

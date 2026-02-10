@@ -6,10 +6,10 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 
 | ID | Task | Status | Priority | Assigned |
 |:---|:---|:---:|:---:|:---|
-| TASK-002 | Implement Route Guards for `/adventure-dashboard` | `backlog` | `High` | - |
-| TASK-003 | Enhance Dashboard with a "Notes" section | `backlog` | `Low` | - |
-| TASK-004 | Add Dark Mode support to the UI | `backlog` | `Low` | - |
-| TASK-005 | Implement Internationalization (i18n) for Italian and English | `backlog` | `Low` | - |
+| TASK-018 | Remove GSAP sidebar-header animation from adventure dashboard | `completed` | `Medium` | Front-end Engineer |
+| TASK-019 | Pin "Back to Adventures" button at the bottom of the sidebar | `completed` | `Medium` | Front-end Engineer |
+| TASK-020 | Unify color theme across Home page and Adventures list to match dashboard | `completed` | `High` | Front-end Engineer |
+
 
 ## ✅ Completed Tasks
 
@@ -25,6 +25,13 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 | TASK-008 | Integrate Achievements into Object interaction logic (Requirements check) | 2026-02-09 | Antigravity |
 | TASK-009 | Define `BonusMalus` interface (`id`, `name`, `description`, `type: 'advantage' | 'disadvantage'`) | 2026-02-09 | Antigravity |
 | TASK-010 | Integrate Bonus/Malus into Store and UI (Card & Dialog) | 2026-02-09 | Antigravity |
+| TASK-014 | Add "Home" button to the sidebar navigation list | 2026-02-10 | Antigravity |
+| TASK-015 | Restore "Back to Adventures" button at the bottom of the sidebar | 2026-02-10 | Antigravity |
+| TASK-016 | Fix visual bugs: white bottom bar and horizontal sidebar scroll | 2026-02-10 | Antigravity |
+| TASK-017 | Remove png card from adventure-dashboard | 2026-02-10 | Antigravity |
+| TASK-018 | Remove GSAP sidebar-header animation from adventure dashboard | 2026-02-10 | Front-end Engineer |
+| TASK-019 | Pin "Back to Adventures" button at the bottom of the sidebar | 2026-02-10 | Front-end Engineer |
+| TASK-020 | Unify color theme across Home page and Adventures list to match dashboard | 2026-02-10 | Front-end Engineer |
 
 ---
 
