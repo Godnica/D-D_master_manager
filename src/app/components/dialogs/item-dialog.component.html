@@ -94,20 +94,11 @@
                                 }
                             </mat-select>
                         </mat-form-field>
-
-                        <mat-form-field appearance="outline" class="optional-field">
-                            <mat-label>Achievements Ricompensati</mat-label>
-                            <mat-select formControlName="rewardedAchievements" multiple [compareWith]="compareById">
-                                @for (ach of achievements$ | async; track ach.id) {
-                                <mat-option [value]="ach">{{ ach.name }}</mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
                     </div>
 
                     <mat-form-field appearance="outline" class="optional-field">
                         <mat-label>Bonus/Malus</mat-label>
-                        <mat-select formControlName="bonusMalus" multiple [compareWith]="compareById">
+                        <mat-select formControlName="assignedBonusMalus" multiple [compareWith]="compareById">
                             @for (bm of bonusMalus$ | async; track bm.id) {
                             <mat-option [value]="bm">
                                 <span class="bm-dot" [class.advantage]="bm.type === 'advantage'"
@@ -120,27 +111,70 @@
                     </mat-form-field>
 
                     <div class="section-subtitle">Esiti</div>
-                    <div class="grid-2">
-                        <mat-form-field appearance="outline" class="optional-field">
-                            <mat-label>Successo</mat-label>
-                            <textarea matInput formControlName="successo" rows="2"
-                                placeholder="Cosa succede se il tiro riesce"></textarea>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="optional-field">
-                            <mat-label>Fallimento</mat-label>
-                            <textarea matInput formControlName="fallimento" rows="2"
-                                placeholder="Cosa succede se il tiro fallisce"></textarea>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="optional-field">
-                            <mat-label>Successo Critico</mat-label>
-                            <textarea matInput formControlName="successoCritico" rows="2"
-                                placeholder="Cosa succede con un successo critico"></textarea>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="optional-field">
-                            <mat-label>Fallimento Critico</mat-label>
-                            <textarea matInput formControlName="fallimentoCritico" rows="2"
-                                placeholder="Cosa succede con un fallimento critico"></textarea>
-                        </mat-form-field>
+                    <div class="outcomes-container">
+                        @if (isOutcomeEnabled('successo')) {
+                        <div class="outcome-card optional-field">
+                            <app-award [editable]="true" [title]="'Successo'" [formGroup]="getOutcomeForm('successo')"
+                                [achievements]="(achievements$ | async) ?? []"
+                                [bonusMalus]="(bonusMalus$ | async) ?? []"></app-award>
+                            <button type="button" mat-button color="warn" (click)="disableOutcome('successo')">
+                                Rimuovi esito
+                            </button>
+                        </div>
+                        } @else {
+                        <button type="button" mat-stroked-button (click)="enableOutcome('successo')">
+                            Aggiungi esito: Successo
+                        </button>
+                        }
+
+                        @if (isOutcomeEnabled('fallimento')) {
+                        <div class="outcome-card optional-field">
+                            <app-award [editable]="true" [title]="'Fallimento'"
+                                [formGroup]="getOutcomeForm('fallimento')"
+                                [achievements]="(achievements$ | async) ?? []"
+                                [bonusMalus]="(bonusMalus$ | async) ?? []"></app-award>
+                            <button type="button" mat-button color="warn" (click)="disableOutcome('fallimento')">
+                                Rimuovi esito
+                            </button>
+                        </div>
+                        } @else {
+                        <button type="button" mat-stroked-button (click)="enableOutcome('fallimento')">
+                            Aggiungi esito: Fallimento
+                        </button>
+                        }
+
+                        @if (isOutcomeEnabled('successoCritico')) {
+                        <div class="outcome-card optional-field">
+                            <app-award [editable]="true" [title]="'Successo Critico'"
+                                [formGroup]="getOutcomeForm('successoCritico')"
+                                [achievements]="(achievements$ | async) ?? []"
+                                [bonusMalus]="(bonusMalus$ | async) ?? []"></app-award>
+                            <button type="button" mat-button color="warn" (click)="disableOutcome('successoCritico')">
+                                Rimuovi esito
+                            </button>
+                        </div>
+                        } @else {
+                        <button type="button" mat-stroked-button (click)="enableOutcome('successoCritico')">
+                            Aggiungi esito: Successo Critico
+                        </button>
+                        }
+
+                        @if (isOutcomeEnabled('fallimentoCritico')) {
+                        <div class="outcome-card optional-field">
+                            <app-award [editable]="true" [title]="'Fallimento Critico'"
+                                [formGroup]="getOutcomeForm('fallimentoCritico')"
+                                [achievements]="(achievements$ | async) ?? []"
+                                [bonusMalus]="(bonusMalus$ | async) ?? []"></app-award>
+                            <button type="button" mat-button color="warn"
+                                (click)="disableOutcome('fallimentoCritico')">
+                                Rimuovi esito
+                            </button>
+                        </div>
+                        } @else {
+                        <button type="button" mat-stroked-button (click)="enableOutcome('fallimentoCritico')">
+                            Aggiungi esito: Fallimento Critico
+                        </button>
+                        }
                     </div>
                 </div>
 

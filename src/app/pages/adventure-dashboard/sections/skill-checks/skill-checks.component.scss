@@ -11,10 +11,62 @@
   height: 100%;
 }
 
+.abilities-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ability-panel {
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.panel-title {
+  min-width: 120px;
+}
+
 .ability-title {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.panel-description {
+  display: block;
+  overflow: visible !important;
+}
+
+.header-meta-line {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
+}
+
+.header-chip-set {
+  display: inline-flex;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ability-description {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.4;
 }
 
 .cd-badge {
@@ -47,7 +99,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 4px;
+  
 }
 
 .ach-label {
@@ -104,17 +156,26 @@
   color: #7f1d1d !important;
 }
 
-.results-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
+.results-flex {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;        /* distanza tra le righe */
 }
 
-@media (max-width: 640px) {
-  .results-grid {
-    grid-template-columns: 1fr;
-  }
+.results-row {
+  display: flex;
+  gap: 10px;        /* distanza tra le colonne */
+}
+
+.results-cell {
+  flex: 1 1 0;
+  min-width: 0;     /* evita overflow strani con testi lunghi */
+  display: flex;
+}
+
+/* opzionale: se vuoi che la card occupi tutta la cella */
+.results-cell > .result-card {
+  width: 100%;
 }
 
 .result-card {
@@ -158,4 +219,18 @@
 .result-card.crit-failure {
   border-color: rgba(249, 115, 22, 0.18);
   background: rgba(249, 115, 22, 0.05);
+}
+
+@media (max-width: 960px) {
+  .panel-top-row {
+    align-items: flex-start;
+  }
+
+  .header-meta-line {
+    justify-content: flex-start;
+  }
+
+  .results-row {
+    flex-direction: column;
+  }
 }

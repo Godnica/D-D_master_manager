@@ -1,5 +1,6 @@
 import { Characteristics, Skills } from "../constants/characteristics";
 import { Achievement } from "./achievement";
+import { Award } from "./award";
 import { BonusMalus } from "./bonus-malus";
 
 export interface Ability {
@@ -10,13 +11,12 @@ export interface Ability {
     skill: Skills;
     cd: number;
     ripetibile: boolean;
-    successo?: string;
-    fallimento?: string;
-    successoCritico?: string;
-    fallimentoCritico?: string;
+    successo?: Award;
+    fallimento?: Award
+    successoCritico?: Award;
+    fallimentoCritico?: Award;
     requiredAchievements?: Achievement[];
-    rewardedAchievements?: Achievement[];
-    bonusMalus?: BonusMalus[];
+    assignedBonusMalus?: BonusMalus[];
     mantieni10?: boolean;
-
 }
+

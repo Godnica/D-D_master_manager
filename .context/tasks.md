@@ -9,6 +9,7 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 
 
 
+
 ## ✅ Completed Tasks
 
 | ID | Task | Completed Date | Agent |

@@ -1,4 +1,5 @@
-import { Component, Inject, inject } from '@angular/core';
+import { Component, DestroyRef, Inject, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -12,9 +13,22 @@ import { Store } from '@ngrx/store';
 import { selectAchievements, selectAbilities, selectBonusMalus } from '../../store/adventure/adventure.selectors';
 import { Achievement } from '../../interfaces/achievement';
 import { Ability } from '../../interfaces/abilities';
+import { Award } from '../../interfaces/award';
 import { BonusMalus } from '../../interfaces/bonus-malus';
 import { Observable } from 'rxjs';
 import { Skills, Characteristics, SkillsToCharacteristics, CharacteristicsColors } from '../../constants/characteristics';
+import { AwardComponent } from '../award/award.component';
+
+type OutcomeField = 'successo' | 'fallimento' | 'successoCritico' | 'fallimentoCritico';
+type OutcomeToggleField = 'useSuccesso' | 'useFallimento' | 'useSuccessoCritico' | 'useFallimentoCritico';
+
+const OUTCOME_FIELDS: OutcomeField[] = ['successo', 'fallimento', 'successoCritico', 'fallimentoCritico'];
+const OUTCOME_TOGGLE_MAP: Record<OutcomeField, OutcomeToggleField> = {
+  successo: 'useSuccesso',
+  fallimento: 'useFallimento',
+  successoCritico: 'useSuccessoCritico',
+  fallimentoCritico: 'useFallimentoCritico'
+};
 
 @Component({
   selector: 'app-item-dialog',
@@ -29,13 +43,15 @@ import { Skills, Characteristics, SkillsToCharacteristics, CharacteristicsColors
     MatButtonModule,
     MatSelectModule,
     MatCheckboxModule,
-    MatIconModule
+    MatIconModule,
+    AwardComponent
   ],
   templateUrl: './item-dialog.component.html',
   styleUrl: './item-dialog.component.scss'
 })
 export class ItemDialogComponent {
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
   private dialogRef = inject(MatDialogRef<ItemDialogComponent>);
   private store = inject(Store);
   public form: FormGroup;
@@ -47,7 +63,7 @@ export class ItemDialogComponent {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { type: string, editItem?: any }) {
     this.form = this.createForm();
-    if (this.data.editItem) {
+    if (this.data.editItem && this.data.type !== 'Prova') {
       this.form.patchValue(this.data.editItem);
     }
   }
@@ -80,22 +96,33 @@ export class ItemDialogComponent {
         achievements: [[]]
       });
     } else if (this.data.type === 'Prova') {
-      return this.fb.group({
+      const editItem = this.data.editItem || {};
+      const form = this.fb.group({
         ...baseForm,
-        id: [this.data.editItem?.id || ''],
-        description: ['', Validators.required],
-        skill: [null, Validators.required],
-        cd: [10, [Validators.required, Validators.min(0)]],
-        ripetibile: [false],
-        mantieni10: [false],
-        successo: [''],
-        fallimento: [''],
-        successoCritico: [''],
-        fallimentoCritico: [''],
-        requiredAchievements: [[]],
-        rewardedAchievements: [[]],
-        bonusMalus: [[]]
+        id: [editItem.id || ''],
+        name: [editItem.name || '', Validators.required],
+        description: [editItem.description || '', Validators.required],
+        skill: [editItem.skill || null, Validators.required],
+        cd: [editItem.cd ?? 10, [Validators.required, Validators.min(0)]],
+        ripetibile: [editItem.ripetibile ?? false],
+        mantieni10: [editItem.mantieni10 ?? false],
+        successo: this.createAwardGroup(editItem.successo),
+        fallimento: this.createAwardGroup(editItem.fallimento),
+        successoCritico: this.createAwardGroup(editItem.successoCritico),
+        fallimentoCritico: this.createAwardGroup(editItem.fallimentoCritico),
+        useSuccesso: [!!this.normalizeAward(editItem.successo)],
+        useFallimento: [!!this.normalizeAward(editItem.fallimento)],
+        useSuccessoCritico: [!!this.normalizeAward(editItem.successoCritico)],
+        useFallimentoCritico: [!!this.normalizeAward(editItem.fallimentoCritico)],
+        requiredAchievements: [editItem.requiredAchievements || []],
+        assignedBonusMalus: [editItem.assignedBonusMalus || editItem.bonusMalus || []]
       });
+
+      for (const outcome of OUTCOME_FIELDS) {
+        this.bindOutcomeToggle(form, outcome, OUTCOME_TOGGLE_MAP[outcome]);
+      }
+
+      return form;
     } else if (this.data.type === 'Png') {
       return this.fb.group({
         ...baseForm,
@@ -131,7 +158,7 @@ export class ItemDialogComponent {
 
   onSave(): void {
     if (this.form.valid) {
-      const result = { ...this.form.value };
+      const result = { ...this.form.getRawValue() } as any;
       if (this.data.type === 'Achievement' || this.data.type === 'BonusMalus' || this.data.type === 'Png') {
         if (!result.id) {
           const prefixes: Record<string, string> = { 'Achievement': 'ach_', 'BonusMalus': 'bm_', 'Png': 'npc_' };
@@ -142,9 +169,110 @@ export class ItemDialogComponent {
         if (!result.id) {
           result.id = 'ab_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
         }
+
+        for (const outcome of OUTCOME_FIELDS) {
+          const toggleField = OUTCOME_TOGGLE_MAP[outcome];
+          if (result[toggleField]) {
+            const normalizedAward = this.normalizeAward(result[outcome]);
+            if (normalizedAward) {
+              result[outcome] = normalizedAward;
+            } else {
+              delete result[outcome];
+            }
+          } else {
+            delete result[outcome];
+          }
+          delete result[toggleField];
+        }
+
+        if (!result.requiredAchievements?.length) {
+          delete result.requiredAchievements;
+        }
+        if (!result.assignedBonusMalus?.length) {
+          delete result.assignedBonusMalus;
+        }
+
         result.characteristic = SkillsToCharacteristics[result.skill as Skills];
       }
       this.dialogRef.close(result);
     }
+  }
+
+  getOutcomeForm(outcome: OutcomeField): FormGroup {
+    return this.form.get(outcome) as FormGroup;
+  }
+
+  enableOutcome(outcome: OutcomeField): void {
+    this.form.get(OUTCOME_TOGGLE_MAP[outcome])?.setValue(true);
+  }
+
+  disableOutcome(outcome: OutcomeField): void {
+    this.form.get(OUTCOME_TOGGLE_MAP[outcome])?.setValue(false);
+  }
+
+  isOutcomeEnabled(outcome: OutcomeField): boolean {
+    return !!this.form.get(OUTCOME_TOGGLE_MAP[outcome])?.value;
+  }
+
+  private bindOutcomeToggle(form: FormGroup, outcome: OutcomeField, toggle: OutcomeToggleField): void {
+    const awardGroup = form.get(outcome) as FormGroup;
+    const toggleControl = form.get(toggle);
+
+    if (!toggleControl?.value) {
+      awardGroup.disable({ emitEvent: false });
+    }
+
+    toggleControl?.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isEnabled: boolean) => {
+        if (isEnabled) {
+          awardGroup.enable({ emitEvent: false });
+          return;
+        }
+
+        awardGroup.reset({
+          description: '',
+          rewardedAchievements: [],
+          rewardedBonusMalus: []
+        }, { emitEvent: false });
+        awardGroup.disable({ emitEvent: false });
+      });
+  }
+
+  private createAwardGroup(initialValue: Award | string | null | undefined): FormGroup {
+    const normalized = this.normalizeAward(initialValue);
+    return this.fb.group({
+      description: [normalized?.description || '', Validators.required],
+      rewardedAchievements: [normalized?.rewardedAchievements || []],
+      rewardedBonusMalus: [normalized?.rewardedBonusMalus || []]
+    });
+  }
+
+  private normalizeAward(value: Award | string | null | undefined): Award | null {
+    if (!value) {
+      return null;
+    }
+
+    if (typeof value === 'string') {
+      const description = value.trim();
+      return description ? { description } : null;
+    }
+
+    const description = (value.description || '').trim();
+    const rewardedAchievements = value.rewardedAchievements || value.rewardedAchivement || [];
+    const rewardedBonusMalus = value.rewardedBonusMalus || [];
+
+    if (!description && rewardedAchievements.length === 0 && rewardedBonusMalus.length === 0) {
+      return null;
+    }
+
+    const normalized: Award = { description };
+    if (rewardedAchievements.length > 0) {
+      normalized.rewardedAchievements = rewardedAchievements;
+    }
+    if (rewardedBonusMalus.length > 0) {
+      normalized.rewardedBonusMalus = rewardedBonusMalus;
+    }
+    return normalized;
   }
 }

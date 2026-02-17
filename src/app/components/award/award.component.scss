@@ -1,0 +1,97 @@
+.award-editor {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(0, 0, 0, 0.14);
+  background: rgba(248, 250, 252, 0.55);
+}
+
+.award-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.optional-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.optional-field-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.optional-field {
+  width: 100%;
+}
+
+.bm-dot {
+  margin-right: 8px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.bm-dot.advantage {
+  color: #16a34a;
+}
+
+.bm-dot.disadvantage {
+  color: #dc2626;
+}
+
+.award-view {
+  width: 100%;
+}
+
+.result-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.result-text {
+  font-size: 0.85rem;
+  color: #334155;
+  line-height: 1.25rem;
+  white-space: pre-wrap;
+}
+
+.reward-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.reward-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.small-chip {
+  --mdc-chip-label-text-size: 0.7rem;
+  min-height: 24px !important;
+  height: 24px !important;
+}
+
+.adv-chip {
+  background: rgba(22, 163, 74, 0.12) !important;
+  color: #166534 !important;
+}
+
+.dis-chip {
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #7f1d1d !important;
+}

@@ -94,6 +94,24 @@ mat-form-field {
     color: #666;
 }
 
+.outcomes-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .outcomes-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+.outcome-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 .image-section {
     display: flex;
     gap: 12px;

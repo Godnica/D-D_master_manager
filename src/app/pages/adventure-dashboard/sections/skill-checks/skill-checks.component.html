@@ -14,98 +14,114 @@
         <mat-card-content>
             @if (abilities$ | async; as abilities) {
             @if (abilities.length > 0) {
-            <mat-list>
-                @for (ability of abilities; track ability.name; let i = $index) {
-                <mat-list-item>
-                    <div matListItemTitle class="ability-title">
-                        {{ ability.name }}
-                        <span class="cd-badge">CD {{ ability.cd }}</span>
-                    </div>
-                    <div matListItemLine>{{ ability.description }}</div>
-                    <div matListItemLine class="skill-info">
-                        <strong>{{ ability.skill }}</strong> (<span
-                            [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
-                    </div>
-                    @if (ability.mantieni10 || ability.ripetibile || ability.bonusMalus?.length) {
-                    <div matListItemLine class="meta-inline">
-                        @if (ability.mantieni10) {
-                        <span class="meta-pill">Mantieni 10</span>
-                        }
-                        @if (ability.ripetibile) {
-                        <span class="meta-pill">Ripetibile</span>
-                        }
-                        @if (ability.bonusMalus?.length) {
-                        <span class="meta-label">Bonus/Malus:</span>
-                        <mat-chip-set class="bm-chips">
-                            @for (bm of ability.bonusMalus; track bm.id) {
-                            <mat-chip class="small-chip" [class.adv-chip]="bm.type === 'advantage'"
-                                [class.dis-chip]="bm.type === 'disadvantage'">
-                                {{ bm.name }}
-                            </mat-chip>
+            <mat-accordion class="abilities-accordion" multi>
+                @for (ability of abilities; track ability.id; let i = $index) {
+                <mat-expansion-panel class="ability-panel">
+                    <mat-expansion-panel-header>
+                        <mat-panel-title class="panel-title">
+                            <span class="ability-title">{{ ability.name }}</span>
+                        </mat-panel-title>
+                        <mat-panel-description class="panel-description">
+                            <div class="header-meta-line">
+                                <span class="cd-badge">CD {{ ability.cd }}</span>
+
+                                @if (ability.requiredAchievements?.length) {
+                                <mat-chip-set class="header-chip-set">
+                                    @for (ach of ability.requiredAchievements; track ach.id) {
+                                    <mat-chip class="small-chip" highlighted color="accent">{{ ach.name }}</mat-chip>
+                                    }
+                                </mat-chip-set>
+                                }
+
+                                @if (getAbilityBonusMalus(ability).length) {
+                                <mat-chip-set class="header-chip-set">
+                                    @for (bm of getAbilityBonusMalus(ability); track bm.id) {
+                                    <mat-chip class="small-chip" [class.adv-chip]="bm.type === 'advantage'"
+                                        [class.dis-chip]="bm.type === 'disadvantage'">
+                                        {{ bm.name }}
+                                    </mat-chip>
+                                    }
+                                </mat-chip-set>
+                                }
+                            </div>
+                        </mat-panel-description>
+                    </mat-expansion-panel-header>
+
+                    <div class="panel-body">
+                        <div class="panel-top-row">
+                            <div class="skill-info">
+                                <strong>{{ ability.skill }}</strong>
+                                (<span [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
+                            </div>
+                            <div class="actions">
+                                <button mat-icon-button (click)="editItem(ability, i)">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="deleteItem(i)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ability-description">{{ ability.description }}</div>
+
+                        @if (ability.mantieni10 || ability.ripetibile) {
+                        <div class="meta-inline">
+                            @if (ability.mantieni10) {
+                            <span class="meta-pill">Mantieni 10</span>
                             }
-                        </mat-chip-set>
-                        }
-                    </div>
-                    }
-                    @if (ability.requiredAchievements?.length || ability.rewardedAchievements?.length) {
-                    <div matListItemLine class="achievements-inline">
-                        @if (ability.requiredAchievements?.length) {
-                        <span class="ach-label">Richiede:</span>
-                        <mat-chip-set class="ach-chips">
-                            @for (ach of ability.requiredAchievements; track ach.id) {
-                            <mat-chip highlighted color="accent" class="small-chip">{{ ach.name }}</mat-chip>
+                            @if (ability.ripetibile) {
+                            <span class="meta-pill">Ripetibile</span>
                             }
-                        </mat-chip-set>
+                        </div>
                         }
-                        @if (ability.rewardedAchievements?.length) {
-                        <span class="ach-label">Premia:</span>
-                        <mat-chip-set class="ach-chips">
-                            @for (ach of ability.rewardedAchievements; track ach.id) {
-                            <mat-chip highlighted color="primary" class="small-chip">{{ ach.name }}</mat-chip>
-                            }
-                        </mat-chip-set>
+
+                        @if (ability.successo || ability.fallimento || ability.successoCritico || ability.fallimentoCritico)
+                        {
+                        <div class="results-flex">
+                            <div class="results-row">
+                                <div class="results-cell">
+                                    @if (ability.successo) {
+                                    <div class="result-card success">
+                                        <app-award [title]="'Successo'" [award]="ability.successo"></app-award>
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="results-cell">
+                                    @if (ability.fallimento) {
+                                    <div class="result-card failure">
+                                        <app-award [title]="'Fallimento'" [award]="ability.fallimento"></app-award>
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="results-row">
+                                <div class="results-cell">
+                                    @if (ability.successoCritico) {
+                                    <div class="result-card crit-success">
+                                        <app-award [title]="'Successo Critico'"
+                                            [award]="ability.successoCritico"></app-award>
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="results-cell">
+                                    @if (ability.fallimentoCritico) {
+                                    <div class="result-card crit-failure">
+                                        <app-award [title]="'Fallimento Critico'"
+                                            [award]="ability.fallimentoCritico"></app-award>
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
                         }
                     </div>
-                    }
-                    @if (ability.successo || ability.fallimento || ability.successoCritico || ability.fallimentoCritico) {
-                    <div matListItemLine class="results-grid">
-                        @if (ability.successo) {
-                        <div class="result-card success">
-                            <div class="result-label">Successo</div>
-                            <div class="result-text">{{ ability.successo }}</div>
-                        </div>
-                        }
-                        @if (ability.fallimento) {
-                        <div class="result-card failure">
-                            <div class="result-label">Fallimento</div>
-                            <div class="result-text">{{ ability.fallimento }}</div>
-                        </div>
-                        }
-                        @if (ability.successoCritico) {
-                        <div class="result-card crit-success">
-                            <div class="result-label">Successo Critico</div>
-                            <div class="result-text">{{ ability.successoCritico }}</div>
-                        </div>
-                        }
-                        @if (ability.fallimentoCritico) {
-                        <div class="result-card crit-failure">
-                            <div class="result-label">Fallimento Critico</div>
-                            <div class="result-text">{{ ability.fallimentoCritico }}</div>
-                        </div>
-                        }
-                    </div>
-                    }
-                    <div matListItemMeta class="actions">
-                        <button mat-icon-button (click)="editItem(ability, i)">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button mat-icon-button color="warn" (click)="deleteItem(i)">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </div>
-                </mat-list-item>
+                </mat-expansion-panel>
                 }
-            </mat-list>
+            </mat-accordion>
             } @else {
             <div class="empty-state">
                 <p>Nessuna prova di abilità configurata. Aggiungi una prova per definire una sfida per i tuoi giocatori.

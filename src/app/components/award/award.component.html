@@ -1,0 +1,101 @@
+@if (editable && formGroup) {
+<div class="award-editor" [formGroup]="formGroup">
+    @if (title) {
+    <div class="award-title">{{ title }}</div>
+    }
+
+    <mat-form-field appearance="outline">
+        <mat-label>Descrizione esito</mat-label>
+        <textarea matInput rows="2" formControlName="description"
+            placeholder="Descrivi cosa accade in questo esito"></textarea>
+    </mat-form-field>
+
+    <div class="optional-actions">
+        @if (!showRewardedAchievements) {
+        <button type="button" mat-stroked-button (click)="addRewardedAchievements()">
+            <mat-icon>military_tech</mat-icon>
+            Aggiungi achievement premio
+        </button>
+        }
+
+        @if (!showRewardedBonusMalus) {
+        <button type="button" mat-stroked-button (click)="addRewardedBonusMalus()">
+            <mat-icon>tune</mat-icon>
+            Aggiungi bonus/malus premio
+        </button>
+        }
+    </div>
+
+    @if (showRewardedAchievements) {
+    <div class="optional-field-row">
+        <mat-form-field appearance="outline" class="optional-field">
+            <mat-label>Achievement premiati</mat-label>
+            <mat-select formControlName="rewardedAchievements" multiple [compareWith]="compareById">
+                @for (achievement of achievements; track achievement.id) {
+                <mat-option [value]="achievement">{{ achievement.name }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <button type="button" mat-icon-button color="warn" (click)="removeRewardedAchievements()"
+            aria-label="Rimuovi achievement premiati">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    }
+
+    @if (showRewardedBonusMalus) {
+    <div class="optional-field-row">
+        <mat-form-field appearance="outline" class="optional-field">
+            <mat-label>Bonus/Malus premiati</mat-label>
+            <mat-select formControlName="rewardedBonusMalus" multiple [compareWith]="compareById">
+                @for (bm of bonusMalus; track bm.id) {
+                <mat-option [value]="bm">
+                    <span class="bm-dot" [class.advantage]="bm.type === 'advantage'"
+                        [class.disadvantage]="bm.type === 'disadvantage'">●</span>
+                    {{ bm.name }}
+                </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <button type="button" mat-icon-button color="warn" (click)="removeRewardedBonusMalus()"
+            aria-label="Rimuovi bonus/malus premiati">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    }
+</div>
+} @else if (hasDisplayContent()) {
+<div class="award-view">
+    @if (title) {
+    <div class="result-label">{{ title }}</div>
+    }
+    @if (normalizedAward?.description) {
+    <div class="result-text">{{ normalizedAward?.description }}</div>
+    }
+
+    @if ((normalizedAward?.rewardedAchievements?.length || 0) > 0) {
+    <div class="reward-row">
+        <span class="reward-label">Achievement:</span>
+        <mat-chip-set>
+            @for (achievement of normalizedAward?.rewardedAchievements; track achievement.id) {
+            <mat-chip class="small-chip" highlighted color="accent">{{ achievement.name }}</mat-chip>
+            }
+        </mat-chip-set>
+    </div>
+    }
+
+    @if ((normalizedAward?.rewardedBonusMalus?.length || 0) > 0) {
+    <div class="reward-row">
+        <span class="reward-label">Bonus/Malus:</span>
+        <mat-chip-set>
+            @for (bm of normalizedAward?.rewardedBonusMalus; track bm.id) {
+            <mat-chip class="small-chip" [class.adv-chip]="bm.type === 'advantage'"
+                [class.dis-chip]="bm.type === 'disadvantage'">
+                {{ bm.name }}
+            </mat-chip>
+            }
+        </mat-chip-set>
+    </div>
+    }
+</div>
+}

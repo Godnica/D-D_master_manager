@@ -32,6 +32,7 @@ import { AuthService } from './services/auth.service';
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
+  title = 'angular-material-app';
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
   private router = inject(Router);
