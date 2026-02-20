@@ -1,11 +1,10 @@
-import { Ability } from './abilities';
+import { Ability_for } from './abilities';
 
 export interface NPC {
     id: string;
     name: string;
     description: string;
     image?: string;
-    abilities?: Ability[];
-    ownerId?: string;
-    adventureId?: string;
+    abilities?: Ability_for[];
+    roomId: string;
 }

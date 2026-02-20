@@ -116,9 +116,130 @@ mat-form-field {
     display: flex;
     gap: 12px;
     align-items: center;
+    flex-wrap: wrap;
+}
 
-    .generate-btn {
-        margin-bottom: 22px;
-        height: 56px;
-    }
+.hidden-file-input {
+    display: none;
+}
+
+.upload-btn {
+    min-height: 40px;
+}
+
+.image-preview-section {
+    border: 1px dashed rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    background: #fafafc;
+    padding: 10px;
+}
+
+.png-image-preview {
+    margin-top: 8px;
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.png-abilities-section {
+    border: 1px dashed rgba(0, 0, 0, 0.1);
+    border-radius: 14px;
+    background: #fafafc;
+    padding: 12px;
+}
+
+.png-abilities-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.section-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.section-hint {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.png-ability-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.png-ability-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.png-ability-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.png-ability-name {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.9rem;
+}
+
+.png-ability-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ability-status,
+.ability-cd {
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+.ability-status.not-tested {
+    color: #0f172a;
+    background: rgba(148, 163, 184, 0.2);
+}
+
+.ability-status.tested {
+    color: #166534;
+    background: rgba(22, 163, 74, 0.16);
+}
+
+.ability-cd {
+    color: #9f1239;
+    background: rgba(244, 114, 182, 0.18);
+}
+
+.empty-abilities {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 0.82rem;
 }

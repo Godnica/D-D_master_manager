@@ -195,25 +195,72 @@
                 </mat-form-field>
 
                 <div class="image-section">
-                    <mat-form-field appearance="outline">
-                        <mat-label>URL Immagine</mat-label>
-                        <input matInput formControlName="image">
-                    </mat-form-field>
-                    <button type="button" mat-stroked-button color="accent" class="generate-btn">
-                        <mat-icon>auto_awesome</mat-icon>
-                        AI Generate
+                    <input #pngImageInput type="file" accept="image/*" class="hidden-file-input"
+                        (change)="onPngImageSelected($event)">
+                    <button type="button" mat-stroked-button color="primary" class="upload-btn"
+                        (click)="pngImageInput.click()">
+                        <mat-icon>upload</mat-icon>
+                        Carica dal dispositivo
                     </button>
+                    @if (getPngImagePreview()) {
+                    <button type="button" mat-stroked-button color="warn" (click)="clearPngImage()">
+                        <mat-icon>delete</mat-icon>
+                        Rimuovi immagine
+                    </button>
+                    }
                 </div>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Template Abilità</mat-label>
-                    <mat-select formControlName="abilities" multiple [compareWith]="compareById">
-                        @for (ab of abilities$ | async; track ab.id) {
-                        <mat-option [value]="ab">{{ ab.name }}</mat-option>
+                @if (getPngImagePreview()) {
+                <div class="image-preview-section">
+                    <div class="section-label">Anteprima immagine PNG</div>
+                    <img [src]="getPngImagePreview()" alt="Anteprima PNG" class="png-image-preview">
+                </div>
+                }
+
+                <div class="png-abilities-section">
+                    <div class="png-abilities-header">
+                        <div class="section-label">Abilità del PNG</div>
+                        <div class="section-actions">
+                            <button type="button" mat-stroked-button (click)="openAbilityImportDialog('merge')">
+                                Importa abilità
+                            </button>
+                            @if (getPngAbilities().length > 0) {
+                            <button type="button" mat-stroked-button color="warn"
+                                (click)="openAbilityImportDialog('replace')">
+                                Sostituisci
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    <div class="section-hint">
+                        Le abilità vengono copiate dalla libreria "Prove Abilità". Nel PNG puoi testarle senza
+                        modificare l'originale.
+                    </div>
+
+                    @if (getPngAbilities().length > 0) {
+                    <div class="png-ability-list">
+                        @for (ability of getPngAbilities(); track ability.id) {
+                        <div class="png-ability-item">
+                            <div class="png-ability-meta">
+                                <div class="png-ability-name">{{ ability.name }}</div>
+                                <div class="png-ability-tags">
+                                    <span class="ability-status" [class.tested]="ability.tested"
+                                        [class.not-tested]="!ability.tested">
+                                        {{ ability.tested ? 'Testata' : 'Non testata' }}
+                                    </span>
+                                    <span class="ability-cd">CD {{ ability.cd }}</span>
+                                </div>
+                            </div>
+                            <button type="button" mat-icon-button color="warn" (click)="removePngAbility(ability.id)">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        </div>
                         }
-                    </mat-select>
-                    <mat-hint>Seleziona le abilità che questo NPC può compiere</mat-hint>
-                </mat-form-field>
+                    </div>
+                    } @else {
+                    <div class="empty-abilities">Nessuna abilità importata.</div>
+                    }
+                </div>
             </ng-container>
         </ng-container>
     </form>

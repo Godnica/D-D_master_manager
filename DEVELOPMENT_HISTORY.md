@@ -49,3 +49,18 @@ This document tracks the long-term development of the project. It complements th
 - **Summary**:
     - Extended the Abilities (Skill Checks) data model and dialog to support optional Bonus/Malus selection, outcome texts (success/failure/critical success/critical failure), and "keep 10" / repeatable toggles.
     - Improved the Skill Check modal layout (wider dialog, clearer field grouping) and applied distinct styling for optional fields/sections.
+
+---
+
+### 2026-02-20
+- **Task IDs**: `TASK-024`, `TASK-025`, `TASK-026`, `TASK-027`, `TASK-028`, `TASK-029`, `TASK-030`, `TASK-031`, `TASK-032`, `TASK-033`, `TASK-034`
+- **Summary**:
+    - Implemented a complete PNG abilities workflow based on cloned ability templates (`Ability` -> `Ability_for`) with backward compatibility for legacy persisted NPC data.
+    - Added normalization utilities to guarantee that every NPC embedded ability includes `tested` state and valid `result` values before rendering and persistence.
+    - Created a dedicated read-only import dialog for abilities, with selectable entries and full outcome visualization, to prevent inline edits of source templates.
+    - Introduced a new routed PNG section (`/adventures/:id/png`) with NPC CRUD, per-NPC ability import (merge/replace), and Skill Check-like UI for embedded abilities.
+    - Added runtime outcome actions for NPC abilities (`successo`, `fallimento`, `successoCritico`, `fallimentoCritico`) shown only when configured and only while test interaction is allowed.
+    - Implemented outcome commit and status logic: selecting an outcome marks the ability as tested, stores selected result, highlights it in UI, and locks controls unless `ripetibile` is enabled.
+    - Added repeatable reset flow for retriable abilities (`ripetibile`) so outcomes can be cleared and re-tested without data corruption.
+    - Extended PNG create/edit dialog to support ability import entry points and safe assignment policies (merge without overwriting vs replace).
+    - Added unit coverage for normalization, cloning, and merge/replace behaviors in `npc-abilities.utils.spec.ts`.

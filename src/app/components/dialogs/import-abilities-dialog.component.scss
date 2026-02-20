@@ -1,0 +1,130 @@
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.selection-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.abilities-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 62vh;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.ability-panel {
+  border-radius: 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.panel-title {
+  align-items: center;
+}
+
+.cd-badge {
+  background-color: #fce4ec;
+  color: #c2185b;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skill-info {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.ability-description {
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.35rem;
+  white-space: pre-wrap;
+}
+
+.meta-inline {
+  display: flex;
+  gap: 8px;
+}
+
+.meta-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.result-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.result-card.success {
+  border-color: rgba(22, 163, 74, 0.2);
+  background: rgba(22, 163, 74, 0.05);
+}
+
+.result-card.failure {
+  border-color: rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.05);
+}
+
+.result-card.crit-success {
+  border-color: rgba(59, 130, 246, 0.2);
+  background: rgba(59, 130, 246, 0.05);
+}
+
+.result-card.crit-failure {
+  border-color: rgba(249, 115, 22, 0.2);
+  background: rgba(249, 115, 22, 0.05);
+}
+
+.empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 920px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+}

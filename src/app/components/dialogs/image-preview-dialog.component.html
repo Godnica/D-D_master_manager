@@ -1,0 +1,9 @@
+<h2 mat-dialog-title>{{ data.title || 'Anteprima immagine PNG' }}</h2>
+
+<mat-dialog-content class="image-content">
+  <img [src]="data.imageUrl" [alt]="data.title || 'Immagine PNG'" class="preview-image" />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Chiudi</button>
+</mat-dialog-actions>

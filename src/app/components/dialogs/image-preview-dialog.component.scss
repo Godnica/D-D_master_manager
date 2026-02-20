@@ -1,0 +1,17 @@
+.image-content {
+  min-width: min(90vw, 760px);
+  max-width: min(90vw, 760px);
+  max-height: 78vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+}
+
+.preview-image {
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 12px;
+}

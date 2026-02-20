@@ -20,3 +20,9 @@ export interface Ability {
     mantieni10?: boolean;
 }
 
+export type AbilityOutcome = 'successo' | 'successoCritico' | 'fallimento' | 'fallimentoCritico';
+
+export interface Ability_for extends Ability {
+    tested: boolean;
+    result?: AbilityOutcome;
+}

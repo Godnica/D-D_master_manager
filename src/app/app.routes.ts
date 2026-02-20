@@ -19,6 +19,10 @@ export const routes: Routes = [
         canActivate: [authGuard],
         children: [
             {
+                path: 'png',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/npcs/npcs-section.component').then(m => m.NpcsSectionComponent)
+            },
+            {
                 path: 'prove',
                 loadComponent: () => import('./pages/adventure-dashboard/sections/skill-checks/skill-checks.component').then(m => m.SkillChecksComponent)
             }

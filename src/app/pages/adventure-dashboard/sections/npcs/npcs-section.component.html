@@ -1,0 +1,165 @@
+<div class="section-container">
+  <mat-card class="dashboard-card">
+    <mat-card-header>
+      <div mat-card-avatar>
+        <mat-icon color="primary">groups</mat-icon>
+      </div>
+      <mat-card-title>PNG</mat-card-title>
+      <mat-card-subtitle>Personaggi non giocanti con prove dedicate</mat-card-subtitle>
+      <span class="spacer"></span>
+      <button mat-icon-button color="primary" (click)="addNpc()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (npcs$ | async; as npcs) {
+        @if (npcs.length > 0) {
+          <mat-accordion class="npc-accordion" multi>
+            @for (npc of npcs; track npc.id; let npcIndex = $index) {
+              <mat-expansion-panel class="npc-panel">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <div class="npc-title-wrap">
+                      @if (npc.image) {
+                        <button
+                          type="button"
+                          class="npc-avatar-button"
+                          (click)="openNpcImage(npc, $event)"
+                          [attr.aria-label]="'Apri immagine di ' + npc.name"
+                        >
+                          <img class="npc-avatar" [src]="npc.image" [alt]="npc.name" />
+                        </button>
+                      } @else {
+                        <mat-icon class="npc-fallback-avatar">account_circle</mat-icon>
+                      }
+                      <span class="npc-name">{{ npc.name }}</span>
+                    </div>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    <div class="npc-header-tags">
+                      <span class="tag">{{ (npc.abilities || []).length }} abilità</span>
+                      <span class="tag tested">{{ testedCount(npc) }} testate</span>
+                    </div>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+
+                <div class="npc-body">
+                  <div class="npc-top-row">
+                    <div class="npc-description">{{ npc.description }}</div>
+                    <div class="npc-actions">
+                      <button mat-stroked-button (click)="importAbilitiesForNpc(npcIndex, 'merge')">
+                        Importa abilità
+                      </button>
+                      @if ((npc.abilities || []).length > 0) {
+                        <button mat-stroked-button color="warn" (click)="importAbilitiesForNpc(npcIndex, 'replace')">
+                          Sostituisci
+                        </button>
+                      }
+                      <button mat-icon-button (click)="editNpc(npc, npcIndex)">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button color="warn" (click)="deleteNpc(npcIndex)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+
+                  @if ((npc.abilities || []).length > 0) {
+                    <mat-accordion class="ability-accordion" multi>
+                      @for (ability of npc.abilities; track ability.id; let abilityIndex = $index) {
+                        <mat-expansion-panel class="ability-panel">
+                          <mat-expansion-panel-header>
+                            <mat-panel-title class="ability-panel-title">
+                              <span class="ability-name">{{ ability.name }}</span>
+                              <span class="cd-badge">CD {{ ability.cd }}</span>
+                            </mat-panel-title>
+                            <mat-panel-description>
+                              <span class="ability-status" [class.tested]="ability.tested" [class.not-tested]="!ability.tested">
+                                @if (ability.tested) {
+                                  Testata
+                                } @else {
+                                  Non testata
+                                }
+                              </span>
+                            </mat-panel-description>
+                          </mat-expansion-panel-header>
+
+                          <div class="ability-body">
+                            <div class="ability-meta">
+                              <span class="skill-info">
+                                <strong>{{ ability.skill }}</strong>
+                                (<span [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
+                              </span>
+
+                              @if (ability.ripetibile || ability.mantieni10) {
+                                <div class="meta-inline">
+                                  @if (ability.ripetibile) {
+                                    <span class="meta-pill">Ripetibile</span>
+                                  }
+                                  @if (ability.mantieni10) {
+                                    <span class="meta-pill">Mantieni 10</span>
+                                  }
+                                </div>
+                              }
+                            </div>
+
+                            <div class="ability-description">{{ ability.description }}</div>
+
+                            @if (ability.result) {
+                              <div class="tested-banner">
+                                Esito selezionato: <strong>{{ getResultLabel(ability.result) }}</strong>
+                              </div>
+                            }
+
+                            @if (getOutcomeCards(ability).length > 0) {
+                              <div class="outcome-actions">
+                                @if (canInteract(ability)) {
+                                  @for (card of getOutcomeCards(ability); track card.key) {
+                                    <button
+                                      type="button"
+                                      mat-stroked-button
+                                      [class.active]="ability.result === card.key"
+                                      (click)="applyOutcome(npcIndex, abilityIndex, card.key)"
+                                    >
+                                      {{ card.label }}
+                                    </button>
+                                  }
+                                }
+                                @if (ability.ripetibile && ability.tested) {
+                                  <button type="button" mat-button color="warn" (click)="resetOutcome(npcIndex, abilityIndex)">
+                                    Reset test
+                                  </button>
+                                }
+                              </div>
+
+                              <div class="results-grid">
+                                @for (card of getOutcomeCards(ability); track card.key) {
+                                  <div class="result-card {{ card.cssClass }}" [class.selected]="ability.result === card.key">
+                                    <app-award [title]="card.label" [award]="card.award"></app-award>
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        </mat-expansion-panel>
+                      }
+                    </mat-accordion>
+                  } @else {
+                    <div class="empty-abilities">
+                      Nessuna abilità assegnata. Usa "Importa abilità" per copiare le prove dal database.
+                    </div>
+                  }
+                </div>
+              </mat-expansion-panel>
+            }
+          </mat-accordion>
+        } @else {
+          <div class="empty-state">
+            Nessun PNG creato. Aggiungi un personaggio e importa le sue abilità.
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

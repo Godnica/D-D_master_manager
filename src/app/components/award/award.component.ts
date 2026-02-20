@@ -87,7 +87,7 @@ export class AwardComponent implements OnChanges {
     }
 
     const description = (this.award.description || '').trim();
-    const rewardedAchievements = this.award.rewardedAchievements || this.award.rewardedAchivement || [];
+    const rewardedAchievements = this.award.rewardedAchievements || [];
     const rewardedBonusMalus = this.award.rewardedBonusMalus || [];
 
     if (!description && rewardedAchievements.length === 0 && rewardedBonusMalus.length === 0) {

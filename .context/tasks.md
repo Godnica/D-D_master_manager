@@ -34,6 +34,17 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 | TASK-021 | Add entrance animations to sidebar nav items + footer (staggered, reduced-motion-safe), remove GSAP | 2026-02-10 | Codex |
 | TASK-022 | Unify dashboard card styling: make Notes and Player Characters cards rounded like Achievements/Bonus-Malus | 2026-02-10 | Codex |
 | TASK-023 | Enhance Abilities (Skill Checks): optional Bonus/Malus, outcome texts (success/failure/crit), keep-10 toggle, wider/better-structured modal, optional-field styling | 2026-02-10 | Codex |
+| TASK-024 | Define PNG ability-assignment workflow and update contracts (`NPC.abilities` as `Ability_for[]` with backward compatibility for existing data) | 2026-02-20 | Codex |
+| TASK-025 | Refactor PNG persistence pipeline (NgRx actions/reducer/effects + Firebase payload) to save and update embedded `Ability_for` state per NPC | 2026-02-20 | Codex |
+| TASK-026 | Implement a dedicated "Import Abilities" modal for PNGs that loads abilities from DB/store in read-only mode (no inline editing) | 2026-02-20 | Codex |
+| TASK-027 | Implement ability clone operation from `Ability` to `Ability_for` on PNG with initialization `tested: false` and no preselected result | 2026-02-20 | Codex |
+| TASK-028 | Build PNG ability list UI (skill-check style) showing test status badge, detailed outcome cards, and tested/not-tested states | 2026-02-20 | Codex |
+| TASK-029 | Implement outcome action buttons (Success/Failure/Crit Success/Crit Failure) shown only when corresponding award exists and only when ability is testable | 2026-02-20 | Codex |
+| TASK-030 | Implement outcome commit logic: selecting an outcome sets `tested: true`, stores `result`, highlights selected award, and disables actions unless `ripetibile === true` | 2026-02-20 | Codex |
+| TASK-031 | Add repeatable behavior: when `ripetibile === true`, allow re-test/reset flow without corrupting persisted award history and keep UI consistent | 2026-02-20 | Codex |
+| TASK-032 | Extend PNG create/edit dialog to support ability import entrypoint and safe replacement/merge policies for already assigned abilities | 2026-02-20 | Codex |
+| TASK-033 | Add tests for reducers/services/components covering import, outcome selection, repeatable behavior, and Firebase synchronization | 2026-02-20 | Codex |
+| TASK-034 | Update project documentation and `DEVELOPMENT_HISTORY.md` with architecture decisions and completed PNG ability workflow milestones | 2026-02-20 | Codex |
 
 ---
 

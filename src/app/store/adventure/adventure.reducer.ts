@@ -6,6 +6,7 @@ import { NPC } from '../../interfaces/npc';
 import { Notes } from '../../interfaces/notes';
 import { Pgs } from '../../interfaces/pgs';
 import { Ability } from '../../interfaces/abilities';
+import { normalizeNpcs } from '../../utils/npc-abilities.utils';
 
 export interface AdventureState {
     adventureId: string | null;
@@ -42,7 +43,7 @@ export const adventureReducer = createReducer(
         ...state,
         achievements,
         bonusMalus: bonusMalus || [],
-        npcs: npcs || [],
+        npcs: normalizeNpcs(npcs || []),
         notes,
         pgs,
         abilities: abilities || [],
@@ -54,7 +55,7 @@ export const adventureReducer = createReducer(
     })),
     on(AdventureActions.updateNpcs, (state, { npcs }) => ({
         ...state,
-        npcs
+        npcs: normalizeNpcs(npcs)
     })),
     on(AdventureActions.updateBonusMalus, (state, { bonusMalus }) => ({
         ...state,

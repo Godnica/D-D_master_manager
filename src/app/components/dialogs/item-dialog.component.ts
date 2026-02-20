@@ -2,7 +2,7 @@ import { Component, DestroyRef, Inject, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,14 +10,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Store } from '@ngrx/store';
-import { selectAchievements, selectAbilities, selectBonusMalus } from '../../store/adventure/adventure.selectors';
+import { selectAchievements, selectBonusMalus } from '../../store/adventure/adventure.selectors';
 import { Achievement } from '../../interfaces/achievement';
-import { Ability } from '../../interfaces/abilities';
+import { Ability, Ability_for } from '../../interfaces/abilities';
 import { Award } from '../../interfaces/award';
 import { BonusMalus } from '../../interfaces/bonus-malus';
 import { Observable } from 'rxjs';
 import { Skills, Characteristics, SkillsToCharacteristics, CharacteristicsColors } from '../../constants/characteristics';
 import { AwardComponent } from '../award/award.component';
+import { ImportAbilitiesDialogComponent } from './import-abilities-dialog.component';
+import { mergeAbilitiesById, toAbilityFor } from '../../utils/npc-abilities.utils';
 
 type OutcomeField = 'successo' | 'fallimento' | 'successoCritico' | 'fallimentoCritico';
 type OutcomeToggleField = 'useSuccesso' | 'useFallimento' | 'useSuccessoCritico' | 'useFallimentoCritico';
@@ -53,18 +55,24 @@ export class ItemDialogComponent {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   private dialogRef = inject(MatDialogRef<ItemDialogComponent>);
+  private dialog = inject(MatDialog);
   private store = inject(Store);
   public form: FormGroup;
 
   skillsList = Object.values(Skills);
   achievements$: Observable<Achievement[]> = this.store.select(selectAchievements);
-  abilities$: Observable<Ability[]> = this.store.select(selectAbilities);
   bonusMalus$: Observable<BonusMalus[]> = this.store.select(selectBonusMalus);
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { type: string, editItem?: any }) {
     this.form = this.createForm();
     if (this.data.editItem && this.data.type !== 'Prova') {
       this.form.patchValue(this.data.editItem);
+    }
+
+    if (this.data.type === 'Png') {
+      const control = this.form.get('abilities');
+      const normalized = ((control?.value || []) as (Ability | Ability_for)[]).map(toAbilityFor);
+      control?.setValue(normalized);
     }
   }
 
@@ -124,11 +132,14 @@ export class ItemDialogComponent {
 
       return form;
     } else if (this.data.type === 'Png') {
+      const editItem = this.data.editItem || {};
       return this.fb.group({
         ...baseForm,
-        description: ['', Validators.required],
-        image: [''],
-        abilities: [[]]
+        id: [editItem.id || ''],
+        description: [editItem.description || '', Validators.required],
+        image: [editItem.image || ''],
+        roomId: [editItem.roomId || ''],
+        abilities: [editItem.abilities || []]
       });
     }
 
@@ -196,6 +207,70 @@ export class ItemDialogComponent {
       }
       this.dialogRef.close(result);
     }
+  }
+
+  getPngAbilities(): Ability_for[] {
+    const abilities = this.form.get('abilities')?.value;
+    return Array.isArray(abilities) ? abilities : [];
+  }
+
+  openAbilityImportDialog(strategy: 'merge' | 'replace'): void {
+    const currentAbilities = this.getPngAbilities();
+    const dialogRef = this.dialog.open(ImportAbilitiesDialogComponent, {
+      width: '900px',
+      maxWidth: '94vw',
+      data: {
+        selectedAbilityIds: currentAbilities.map(ability => ability.id)
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((selectedAbilities: Ability[] | undefined) => {
+      if (!selectedAbilities?.length) {
+        return;
+      }
+
+      const merged = mergeAbilitiesById(currentAbilities, selectedAbilities, strategy);
+      this.form.get('abilities')?.setValue(merged);
+      this.form.markAsDirty();
+    });
+  }
+
+  removePngAbility(abilityId: string): void {
+    const updated = this.getPngAbilities().filter(ability => ability.id !== abilityId);
+    this.form.get('abilities')?.setValue(updated);
+    this.form.markAsDirty();
+  }
+
+  onPngImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.form.get('image')?.setValue(reader.result as string);
+      this.form.markAsDirty();
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  clearPngImage(): void {
+    this.form.get('image')?.setValue('');
+    this.form.markAsDirty();
+  }
+
+  getPngImagePreview(): string {
+    const value = this.form.get('image')?.value;
+    return typeof value === 'string' ? value : '';
   }
 
   getOutcomeForm(outcome: OutcomeField): FormGroup {

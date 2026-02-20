@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>Importa Abilità</h2>
+
+<mat-dialog-content>
+  @if (abilities$ | async; as abilities) {
+    @if (abilities.length > 0) {
+      <div class="toolbar">
+        <div class="selection-count">
+          {{ selectedAbilityIds.size }} / {{ abilities.length }} selezionate
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" mat-stroked-button (click)="selectAll(abilities)">
+            Seleziona tutto
+          </button>
+          <button type="button" mat-stroked-button color="warn" (click)="clearSelection()">
+            Pulisci
+          </button>
+        </div>
+      </div>
+
+      <mat-accordion class="abilities-accordion" multi>
+        @for (ability of abilities; track ability.id) {
+          <mat-expansion-panel class="ability-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="panel-title">
+                <mat-checkbox
+                  [checked]="isSelected(ability.id)"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleSelection(ability.id, $event.checked)"
+                >
+                  {{ ability.name }}
+                </mat-checkbox>
+              </mat-panel-title>
+              <mat-panel-description>
+                <span class="cd-badge">CD {{ ability.cd }}</span>
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <div class="panel-body">
+              <div class="meta-row">
+                <span class="skill-info">
+                  <strong>{{ ability.skill }}</strong>
+                  (<span [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
+                </span>
+
+                @if (ability.ripetibile || ability.mantieni10) {
+                  <div class="meta-inline">
+                    @if (ability.ripetibile) {
+                      <span class="meta-pill">Ripetibile</span>
+                    }
+                    @if (ability.mantieni10) {
+                      <span class="meta-pill">Mantieni 10</span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="ability-description">{{ ability.description }}</div>
+
+              @if (ability.successo || ability.fallimento || ability.successoCritico || ability.fallimentoCritico) {
+                <div class="results-grid">
+                  @if (ability.successo) {
+                    <div class="result-card success">
+                      <app-award [title]="'Successo'" [award]="ability.successo"></app-award>
+                    </div>
+                  }
+                  @if (ability.fallimento) {
+                    <div class="result-card failure">
+                      <app-award [title]="'Fallimento'" [award]="ability.fallimento"></app-award>
+                    </div>
+                  }
+                  @if (ability.successoCritico) {
+                    <div class="result-card crit-success">
+                      <app-award [title]="'Successo Critico'" [award]="ability.successoCritico"></app-award>
+                    </div>
+                  }
+                  @if (ability.fallimentoCritico) {
+                    <div class="result-card crit-failure">
+                      <app-award [title]="'Fallimento Critico'" [award]="ability.fallimentoCritico"></app-award>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    } @else {
+      <div class="empty-state">
+        Nessuna abilità disponibile. Crea prima una prova nella sezione "Prove Abilità".
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annulla</button>
+  @if (abilities$ | async; as abilities) {
+    <button
+      mat-raised-button
+      color="primary"
+      [disabled]="selectedAbilityIds.size === 0"
+      (click)="save(abilities)"
+    >
+      Importa selezione
+    </button>
+  }
+</mat-dialog-actions>

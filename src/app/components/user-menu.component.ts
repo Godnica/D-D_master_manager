@@ -21,8 +21,8 @@ import { AuthService } from '../services/auth.service';
     <div class="user-menu">
       @if (authService.isLoggedIn()) {
         <button mat-icon-button [matMenuTriggerFor]="userMenu">
-          @if (authService.getUserPhotoURL()) {
-            <img [src]="authService.getUserPhotoURL()" alt="User" class="user-avatar">
+          @if (getAvatarUrl(); as avatarUrl) {
+            <img [src]="avatarUrl" alt="User" class="user-avatar" (error)="onAvatarError()">
           } @else {
             <mat-icon>account_circle</mat-icon>
           }
@@ -30,8 +30,10 @@ import { AuthService } from '../services/auth.service';
         <mat-menu #userMenu="matMenu">
           <div class="user-info" mat-menu-item disabled>
             <div class="user-details">
-              @if (authService.getUserPhotoURL()) {
-                <img [src]="authService.getUserPhotoURL()" alt="User" class="menu-avatar">
+              @if (getAvatarUrl(); as avatarUrl) {
+                <img [src]="avatarUrl" alt="User" class="menu-avatar" (error)="onAvatarError()">
+              } @else {
+                <mat-icon class="menu-fallback-avatar">account_circle</mat-icon>
               }
               <div class="user-text">
                 <div class="user-name">{{ authService.getUserDisplayName() }}</div>
@@ -84,6 +86,13 @@ import { AuthService } from '../services/auth.service';
       object-fit: cover;
     }
 
+    .menu-fallback-avatar {
+      width: 40px;
+      height: 40px;
+      font-size: 40px;
+      color: #666;
+    }
+
     .user-text {
       display: flex;
       flex-direction: column;
@@ -108,6 +117,28 @@ import { AuthService } from '../services/auth.service';
 export class UserMenuComponent {
   authService = inject(AuthService);
   private router = inject(Router);
+  private avatarError = false;
+  private lastPhotoUrl: string | null = null;
+
+  getAvatarUrl(): string | null {
+    const photoUrl = this.authService.getUserPhotoURL();
+
+    // Reset the error state whenever the source URL changes.
+    if (photoUrl !== this.lastPhotoUrl) {
+      this.lastPhotoUrl = photoUrl;
+      this.avatarError = false;
+    }
+
+    if (!photoUrl || this.avatarError) {
+      return null;
+    }
+
+    return photoUrl;
+  }
+
+  onAvatarError(): void {
+    this.avatarError = true;
+  }
 
   async login() {
     try {

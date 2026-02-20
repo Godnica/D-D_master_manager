@@ -7,6 +7,7 @@ import * as AdventureActions from './adventure.actions';
 import { AdventureService } from '../../services/adventure.service';
 import { AuthService } from '../../services/auth.service';
 import { selectAdventureState } from './adventure.selectors';
+import { normalizeNpcs } from '../../utils/npc-abilities.utils';
 
 @Injectable()
 export class AdventureEffects {
@@ -60,7 +61,7 @@ export class AdventureEffects {
             switchMap(([action, state, user]) => {
                 const data: Partial<any> = {};
                 if (action.type === AdventureActions.updateAchievements.type) data['achievements'] = state.achievements;
-                if (action.type === AdventureActions.updateNpcs.type) data['npcs'] = state.npcs;
+                if (action.type === AdventureActions.updateNpcs.type) data['npcs'] = normalizeNpcs(state.npcs);
                 if (action.type === AdventureActions.updateBonusMalus.type) data['bonusMalus'] = state.bonusMalus;
                 if (action.type === AdventureActions.updateNotes.type) data['notes'] = state.notes;
                 if (action.type === AdventureActions.updatePgs.type) data['pgs'] = state.pgs;
