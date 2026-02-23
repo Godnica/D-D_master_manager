@@ -1,0 +1,82 @@
+<div class="section-container">
+  <mat-card class="dashboard-card">
+    <mat-card-header>
+      <div mat-card-avatar>
+        <mat-icon color="primary">inventory_2</mat-icon>
+      </div>
+      <mat-card-title>Items</mat-card-title>
+      <mat-card-subtitle>Oggetti interattivi, loot e trappole con abilità copiate e modificabili</mat-card-subtitle>
+      <span class="spacer"></span>
+      <button mat-icon-button color="primary" (click)="addItem()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      @if (items$ | async; as items) {
+        @if (items.length > 0) {
+          <mat-accordion class="item-accordion" multi>
+            @for (item of items; track item.id; let itemIndex = $index) {
+              <mat-expansion-panel class="item-panel">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <div class="item-title-wrap">
+                      <mat-icon class="item-fallback-avatar">inventory_2</mat-icon>
+                      <span class="item-name">{{ item.name }}</span>
+                      @if (item.trap) {
+                        <span class="trap-badge">Trappola</span>
+                      }
+                    </div>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="item-body">
+                  <div class="item-top-row">
+                    <div class="item-description">{{ item.description }}</div>
+                    <div class="item-actions">
+                      <button mat-stroked-button (click)="importAbilitiesForItem(itemIndex, 'merge')">
+                        Importa abilità
+                      </button>
+                      @if ((item.abilities || []).length > 0) {
+                        <button mat-stroked-button color="warn" (click)="importAbilitiesForItem(itemIndex, 'replace')">
+                          Sostituisci
+                        </button>
+                      }
+                      <button mat-icon-button (click)="editItem(item, itemIndex)">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button color="warn" (click)="deleteItem(itemIndex)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+
+                  @if ((item.abilities || []).length > 0) {
+                    <div class="ability-accordion">
+                      @for (ability of item.abilities; track ability.id; let abilityIndex = $index) {
+                        <app-npc-ability-panel
+                          [ability]="ability"
+                          (abilityUpdated)="onItemAbilityUpdated(itemIndex, abilityIndex, $event)"
+                        ></app-npc-ability-panel>
+                      }
+                    </div>
+                  } @else {
+                    <div class="empty-abilities">
+                      Nessuna abilità assegnata. Importa prove abilità e modifica la copia locale per personalizzare
+                      l'oggetto.
+                    </div>
+                  }
+                </div>
+              </mat-expansion-panel>
+            }
+          </mat-accordion>
+        } @else {
+          <div class="empty-state">
+            Nessun item creato. Aggiungi un oggetto (o una trappola) e importa le sue abilità.
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

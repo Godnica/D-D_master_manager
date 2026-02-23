@@ -69,7 +69,7 @@ export class ItemDialogComponent {
       this.form.patchValue(this.data.editItem);
     }
 
-    if (this.data.type === 'Png') {
+    if (this.isAbilityCarrierType()) {
       const control = this.form.get('abilities');
       const normalized = ((control?.value || []) as (Ability | Ability_for)[]).map(toAbilityFor);
       control?.setValue(normalized);
@@ -97,11 +97,13 @@ export class ItemDialogComponent {
         id: [this.data.editItem?.id || '']
       });
     } else if (this.data.type === 'Pg') {
+      const editItem = this.data.editItem || {};
       return this.fb.group({
         ...baseForm,
-        player: ['', Validators.required],
-        level: [1, [Validators.required, Validators.min(1)]],
-        achievements: [[]]
+        player: [editItem.player || '', Validators.required],
+        level: [editItem.level ?? 1, [Validators.required, Validators.min(1)]],
+        achievements: [editItem.achievements || []],
+        roomId: [editItem.roomId || '']
       });
     } else if (this.data.type === 'Prova') {
       const editItem = this.data.editItem || {};
@@ -141,6 +143,15 @@ export class ItemDialogComponent {
         roomId: [editItem.roomId || ''],
         abilities: [editItem.abilities || []]
       });
+    } else if (this.data.type === 'Item') {
+      const editItem = this.data.editItem || {};
+      return this.fb.group({
+        ...baseForm,
+        id: [editItem.id || ''],
+        description: [editItem.description || '', Validators.required],
+        trap: [editItem.trap ?? false],
+        abilities: [editItem.abilities || []]
+      });
     }
 
     return this.fb.group(baseForm);
@@ -170,9 +181,14 @@ export class ItemDialogComponent {
   onSave(): void {
     if (this.form.valid) {
       const result = { ...this.form.getRawValue() } as any;
-      if (this.data.type === 'Achievement' || this.data.type === 'BonusMalus' || this.data.type === 'Png') {
+      if (this.data.type === 'Achievement' || this.data.type === 'BonusMalus' || this.isAbilityCarrierType()) {
         if (!result.id) {
-          const prefixes: Record<string, string> = { 'Achievement': 'ach_', 'BonusMalus': 'bm_', 'Png': 'npc_' };
+          const prefixes: Record<string, string> = {
+            'Achievement': 'ach_',
+            'BonusMalus': 'bm_',
+            'Png': 'npc_',
+            'Item': 'itm_'
+          };
           const prefix = prefixes[this.data.type] || 'item_';
           result.id = prefix + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
         }
@@ -212,6 +228,18 @@ export class ItemDialogComponent {
   getPngAbilities(): Ability_for[] {
     const abilities = this.form.get('abilities')?.value;
     return Array.isArray(abilities) ? abilities : [];
+  }
+
+  isAbilityCarrierType(): boolean {
+    return this.data.type === 'Png' || this.data.type === 'Item';
+  }
+
+  getAbilityCarrierLabel(): string {
+    return this.data.type === 'Item' ? 'Oggetto' : 'PNG';
+  }
+
+  getAbilityCarrierArticleLabel(): string {
+    return this.data.type === 'Item' ? 'dell\'oggetto' : 'del PNG';
   }
 
   openAbilityImportDialog(strategy: 'merge' | 'replace'): void {

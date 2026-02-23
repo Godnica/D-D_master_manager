@@ -7,7 +7,7 @@ import * as AdventureActions from './adventure.actions';
 import { AdventureService } from '../../services/adventure.service';
 import { AuthService } from '../../services/auth.service';
 import { selectAdventureState } from './adventure.selectors';
-import { normalizeNpcs } from '../../utils/npc-abilities.utils';
+import { normalizeItems, normalizeNpcs, normalizeRooms } from '../../utils/npc-abilities.utils';
 
 @Injectable()
 export class AdventureEffects {
@@ -30,6 +30,9 @@ export class AdventureEffects {
                                     achievements: adventure?.achievements || [],
                                     bonusMalus: adventure?.bonusMalus || [],
                                     npcs: adventure?.npcs || [],
+                                    items: adventure?.items || [],
+                                    rooms: adventure?.rooms || [],
+                                    dungeons: adventure?.dungeons || [],
                                     notes: adventure?.notes || [],
                                     pgs: adventure?.pgs || [],
                                     abilities: adventure?.abilities || []
@@ -49,6 +52,9 @@ export class AdventureEffects {
             ofType(
                 AdventureActions.updateAchievements,
                 AdventureActions.updateNpcs,
+                AdventureActions.updateItems,
+                AdventureActions.updateRooms,
+                AdventureActions.updateDungeons,
                 AdventureActions.updateBonusMalus,
                 AdventureActions.updateNotes,
                 AdventureActions.updatePgs
@@ -62,6 +68,9 @@ export class AdventureEffects {
                 const data: Partial<any> = {};
                 if (action.type === AdventureActions.updateAchievements.type) data['achievements'] = state.achievements;
                 if (action.type === AdventureActions.updateNpcs.type) data['npcs'] = normalizeNpcs(state.npcs);
+                if (action.type === AdventureActions.updateItems.type) data['items'] = normalizeItems(state.items);
+                if (action.type === AdventureActions.updateRooms.type) data['rooms'] = normalizeRooms(state.rooms);
+                if (action.type === AdventureActions.updateDungeons.type) data['dungeons'] = state.dungeons;
                 if (action.type === AdventureActions.updateBonusMalus.type) data['bonusMalus'] = state.bonusMalus;
                 if (action.type === AdventureActions.updateNotes.type) data['notes'] = state.notes;
                 if (action.type === AdventureActions.updatePgs.type) data['pgs'] = state.pgs;

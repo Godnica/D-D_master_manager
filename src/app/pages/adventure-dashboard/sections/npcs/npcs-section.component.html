@@ -66,85 +66,14 @@
                   </div>
 
                   @if ((npc.abilities || []).length > 0) {
-                    <mat-accordion class="ability-accordion" multi>
+                    <div class="ability-accordion">
                       @for (ability of npc.abilities; track ability.id; let abilityIndex = $index) {
-                        <mat-expansion-panel class="ability-panel">
-                          <mat-expansion-panel-header>
-                            <mat-panel-title class="ability-panel-title">
-                              <span class="ability-name">{{ ability.name }}</span>
-                              <span class="cd-badge">CD {{ ability.cd }}</span>
-                            </mat-panel-title>
-                            <mat-panel-description>
-                              <span class="ability-status" [class.tested]="ability.tested" [class.not-tested]="!ability.tested">
-                                @if (ability.tested) {
-                                  Testata
-                                } @else {
-                                  Non testata
-                                }
-                              </span>
-                            </mat-panel-description>
-                          </mat-expansion-panel-header>
-
-                          <div class="ability-body">
-                            <div class="ability-meta">
-                              <span class="skill-info">
-                                <strong>{{ ability.skill }}</strong>
-                                (<span [style.color]="getCharColor(ability.characteristic)">{{ ability.characteristic }}</span>)
-                              </span>
-
-                              @if (ability.ripetibile || ability.mantieni10) {
-                                <div class="meta-inline">
-                                  @if (ability.ripetibile) {
-                                    <span class="meta-pill">Ripetibile</span>
-                                  }
-                                  @if (ability.mantieni10) {
-                                    <span class="meta-pill">Mantieni 10</span>
-                                  }
-                                </div>
-                              }
-                            </div>
-
-                            <div class="ability-description">{{ ability.description }}</div>
-
-                            @if (ability.result) {
-                              <div class="tested-banner">
-                                Esito selezionato: <strong>{{ getResultLabel(ability.result) }}</strong>
-                              </div>
-                            }
-
-                            @if (getOutcomeCards(ability).length > 0) {
-                              <div class="outcome-actions">
-                                @if (canInteract(ability)) {
-                                  @for (card of getOutcomeCards(ability); track card.key) {
-                                    <button
-                                      type="button"
-                                      mat-stroked-button
-                                      [class.active]="ability.result === card.key"
-                                      (click)="applyOutcome(npcIndex, abilityIndex, card.key)"
-                                    >
-                                      {{ card.label }}
-                                    </button>
-                                  }
-                                }
-                                @if (ability.ripetibile && ability.tested) {
-                                  <button type="button" mat-button color="warn" (click)="resetOutcome(npcIndex, abilityIndex)">
-                                    Reset test
-                                  </button>
-                                }
-                              </div>
-
-                              <div class="results-grid">
-                                @for (card of getOutcomeCards(ability); track card.key) {
-                                  <div class="result-card {{ card.cssClass }}" [class.selected]="ability.result === card.key">
-                                    <app-award [title]="card.label" [award]="card.award"></app-award>
-                                  </div>
-                                }
-                              </div>
-                            }
-                          </div>
-                        </mat-expansion-panel>
+                        <app-npc-ability-panel
+                          [ability]="ability"
+                          (abilityUpdated)="onNpcAbilityUpdated(npcIndex, abilityIndex, $event)"
+                        ></app-npc-ability-panel>
                       }
-                    </mat-accordion>
+                    </div>
                   } @else {
                     <div class="empty-abilities">
                       Nessuna abilità assegnata. Usa "Importa abilità" per copiare le prove dal database.

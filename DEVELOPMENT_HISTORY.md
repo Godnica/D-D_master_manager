@@ -64,3 +64,28 @@ This document tracks the long-term development of the project. It complements th
     - Added repeatable reset flow for retriable abilities (`ripetibile`) so outcomes can be cleared and re-tested without data corruption.
     - Extended PNG create/edit dialog to support ability import entry points and safe assignment policies (merge without overwriting vs replace).
     - Added unit coverage for normalization, cloning, and merge/replace behaviors in `npc-abilities.utils.spec.ts`.
+
+---
+
+### 2026-02-23
+- **Task IDs**: `TASK-035`, `TASK-036`, `TASK-037`
+- **Summary**:
+    - Extracted the embedded PNG ability UI (expansion panel, outcome actions, result cards) from `npcs-section.component.html` into a reusable standalone component with dedicated template and styles.
+    - Added local edit support for imported PNG abilities directly from the reusable component using the existing Ability dialog (`Prova`) while updating only the NPC-associated copy, never the source ability template list.
+    - Preserved local test execution state (`tested`, `result`) across edits when still valid; if the edited copy removes the selected outcome, the component resets the local test state to keep the UI/data consistent.
+
+- **Task IDs**: `TASK-038`, `TASK-039`, `TASK-040`, `TASK-041`
+- **Summary**:
+    - Introduced a new `Items` entity and section (route + sidebar navigation) following the same interaction pattern as PNGs, including embedded copied abilities and local editing of those copies.
+    - Extended NgRx/Firebase environment synchronization to persist `items` collections, with normalization of embedded ability copies to preserve `tested/result` compatibility on load/update.
+    - Added `Items` CRUD UI with local image support, optional trap flag (`isTrap`), ability import (merge/replace), and execution/editing of imported ability copies via the reusable ability panel component.
+    - Extended the shared item dialog flow to support `Item` creation/editing with image upload, copied ability import, and trap configuration without mutating the source ability templates.
+
+- **Task IDs**: `TASK-042`, `TASK-043`, `TASK-044`, `TASK-045`, `TASK-046`, `TASK-047`, `TASK-048`
+- **Summary**:
+    - Added `Room` and `Dungeon` collections to the adventure environment model and NgRx/Firebase synchronization pipeline (actions, reducer, selectors, effects) with normalization for embedded room ability and item copies.
+    - Implemented a dedicated routed `Rooms` section (`/adventures/:id/stanze`) with room CRUD, drag-and-drop board layout, and room-local ability import/edit/test workflow reusing `app-npc-ability-panel`.
+    - Implemented NPC and PG room association dialogs with unique-room assignment rules: assigning an entity to a room updates its global `roomId`, removes it from previous room snapshots, and keeps NPCs read-only from the room view (source of truth remains the PNG section).
+    - Implemented room item imports as local editable copies (merge/replace from the global Items library), including item-copy editing and item-copy ability editing without mutating the original item templates.
+    - Added dungeon connection workflow based on room overlap during drag-and-drop: overlapping rooms create a dungeon (via modal for name/description) or attach the room to an existing dungeon, while updating room `connections`.
+    - Updated the Home PG panel to display the name of the room associated with each PG via `roomId`.

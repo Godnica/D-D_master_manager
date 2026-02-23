@@ -5,28 +5,18 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { MatChipsModule } from '@angular/material/chips';
 import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import { selectNpcs } from '../../../../store/adventure/adventure.selectors';
 import * as AdventureActions from '../../../../store/adventure/adventure.actions';
 import { NPC } from '../../../../interfaces/npc';
-import { AbilityOutcome, Ability_for } from '../../../../interfaces/abilities';
+import { Ability_for } from '../../../../interfaces/abilities';
 import { ItemDialogComponent } from '../../../../components/dialogs/item-dialog.component';
 import { ConfirmDialogComponent } from '../../../../components/dialogs/confirm-dialog.component';
-import { Award } from '../../../../interfaces/award';
-import { AwardComponent } from '../../../../components/award/award.component';
-import { Characteristics, CharacteristicsColors } from '../../../../constants/characteristics';
 import { ImportAbilitiesDialogComponent } from '../../../../components/dialogs/import-abilities-dialog.component';
 import { mergeAbilitiesById } from '../../../../utils/npc-abilities.utils';
 import { ImagePreviewDialogComponent } from '../../../../components/dialogs/image-preview-dialog.component';
-
-type OutcomeCard = {
-  key: AbilityOutcome;
-  label: string;
-  cssClass: string;
-  award: Award;
-};
+import { NpcAbilityPanelComponent } from '../../../../components/npc-ability-panel/npc-ability-panel.component';
 
 @Component({
   selector: 'app-npcs-section',
@@ -38,8 +28,7 @@ type OutcomeCard = {
     MatButtonModule,
     MatDialogModule,
     MatExpansionModule,
-    MatChipsModule,
-    AwardComponent
+    NpcAbilityPanelComponent
   ],
   templateUrl: './npcs-section.component.html',
   styleUrl: './npcs-section.component.scss'
@@ -156,99 +145,12 @@ export class NpcsSectionComponent {
     });
   }
 
-  applyOutcome(npcIndex: number, abilityIndex: number, outcome: AbilityOutcome): void {
-    this.updateNpcAbility(npcIndex, abilityIndex, ability => {
-      if (ability.tested && !ability.ripetibile) {
-        return ability;
-      }
-
-      return {
-        ...ability,
-        tested: true,
-        result: outcome
-      };
-    });
-  }
-
-  resetOutcome(npcIndex: number, abilityIndex: number): void {
-    this.updateNpcAbility(npcIndex, abilityIndex, ability => {
-      if (!ability.ripetibile) {
-        return ability;
-      }
-
-      const resetAbility: Ability_for = {
-        ...ability,
-        tested: false
-      };
-      delete resetAbility.result;
-      return resetAbility;
-    });
-  }
-
-  getCharColor(charName: string): string {
-    return CharacteristicsColors[charName.toLowerCase() as Characteristics] || '#666';
-  }
-
-  canInteract(ability: Ability_for): boolean {
-    return !ability.tested || !!ability.ripetibile;
-  }
-
   testedCount(npc: NPC): number {
     return (npc.abilities || []).filter(ability => ability.tested).length;
   }
 
-  getOutcomeCards(ability: Ability_for): OutcomeCard[] {
-    const cards: OutcomeCard[] = [];
-
-    if (ability.successo) {
-      cards.push({
-        key: 'successo',
-        label: 'Successo',
-        cssClass: 'success',
-        award: ability.successo
-      });
-    }
-    if (ability.fallimento) {
-      cards.push({
-        key: 'fallimento',
-        label: 'Fallimento',
-        cssClass: 'failure',
-        award: ability.fallimento
-      });
-    }
-    if (ability.successoCritico) {
-      cards.push({
-        key: 'successoCritico',
-        label: 'Successo Critico',
-        cssClass: 'crit-success',
-        award: ability.successoCritico
-      });
-    }
-    if (ability.fallimentoCritico) {
-      cards.push({
-        key: 'fallimentoCritico',
-        label: 'Fallimento Critico',
-        cssClass: 'crit-failure',
-        award: ability.fallimentoCritico
-      });
-    }
-
-    return cards;
-  }
-
-  getResultLabel(result?: AbilityOutcome): string {
-    if (!result) {
-      return '';
-    }
-
-    const labels: Record<AbilityOutcome, string> = {
-      successo: 'Successo',
-      fallimento: 'Fallimento',
-      successoCritico: 'Successo Critico',
-      fallimentoCritico: 'Fallimento Critico'
-    };
-
-    return labels[result];
+  onNpcAbilityUpdated(npcIndex: number, abilityIndex: number, updatedAbility: Ability_for): void {
+    this.updateNpcAbility(npcIndex, abilityIndex, () => updatedAbility);
   }
 
   private updateNpcAbility(

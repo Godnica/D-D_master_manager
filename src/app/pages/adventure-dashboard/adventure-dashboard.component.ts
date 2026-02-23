@@ -59,6 +59,7 @@ export class AdventureDashboardComponent implements OnInit {
     sections = [
         { id: 'stanze', name: 'Stanze', icon: 'castle' },
         { id: 'png', name: 'PNG', icon: 'groups' },
+        { id: 'items', name: 'Items', icon: 'inventory_2' },
         { id: 'prove', name: 'Prove Abilità', icon: 'auto_fix_high' },
         { id: 'incontri', name: 'Incontri', icon: 'shield' },
         { id: 'tesori', name: 'Tesori', icon: 'diamond' }

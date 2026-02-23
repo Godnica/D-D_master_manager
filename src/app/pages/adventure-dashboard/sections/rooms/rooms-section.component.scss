@@ -1,0 +1,388 @@
+.section-container {
+  padding: 16px;
+}
+
+.rooms-shell {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.board-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.9));
+}
+
+.board-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-size: 0.86rem;
+}
+
+.board-hint mat-icon {
+  color: #2563eb;
+}
+
+.board-stats {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.board-stats span {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+.rooms-board {
+  position: relative;
+  min-height: 760px;
+  border-radius: 16px;
+  border: 1px dashed rgba(100, 116, 139, 0.35);
+  background:
+    radial-gradient(circle at 10% 10%, rgba(59, 130, 246, 0.07), transparent 35%),
+    radial-gradient(circle at 90% 15%, rgba(239, 68, 68, 0.06), transparent 30%),
+    linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  overflow: auto;
+  padding: 16px;
+}
+
+.room-node-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - 32px);
+  z-index: 1;
+}
+
+.room-node-shell.cdk-drag-dragging {
+  z-index: 10;
+}
+
+.room-card {
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.room-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 0;
+}
+
+.room-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drag-handle {
+  cursor: grab;
+  margin-top: -4px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.room-name {
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.room-id {
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.room-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.room-description {
+  padding: 10px 14px 0;
+  color: #334155;
+  line-height: 1.3rem;
+  white-space: pre-wrap;
+}
+
+.room-meta {
+  padding: 12px 14px 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #fff;
+  color: #334155;
+}
+
+.meta-pill mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+.dungeon-pill {
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
+}
+
+.connections-list {
+  padding: 10px 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.connection-chip {
+  font-size: 0.72rem;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: rgba(15, 23, 42, 0.04);
+  color: #475569;
+}
+
+.room-section {
+  margin: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.section-title mat-icon {
+  color: #475569;
+}
+
+.section-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: #fff;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.entity-row.readonly {
+  background: linear-gradient(180deg, rgba(248, 250, 252, 1), rgba(255, 255, 255, 1));
+}
+
+.entity-icon {
+  color: #64748b;
+}
+
+.entity-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.entity-title {
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.05rem;
+}
+
+.entity-subtitle {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.05rem;
+}
+
+.readonly-badge {
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 0.66rem;
+  color: #475569;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.abilities-stack,
+.nested-abilities {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.room-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.room-item-card {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.room-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.room-item-title mat-icon {
+  color: #64748b;
+}
+
+.room-item-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.trap-badge {
+  font-size: 0.66rem;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.18);
+}
+
+.room-item-description {
+  margin: 6px 0 10px;
+  color: #475569;
+  line-height: 1.15rem;
+  white-space: pre-wrap;
+}
+
+.empty-inline {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+  color: #475569;
+  font-size: 0.82rem;
+  line-height: 1.15rem;
+}
+
+.empty-inline.small {
+  font-size: 0.78rem;
+}
+
+.empty-state {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #475569;
+  text-align: center;
+  border: 1px dashed rgba(100, 116, 139, 0.3);
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.empty-state mat-icon {
+  color: #2563eb;
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.empty-state h3 {
+  margin: 0;
+  color: #0f172a;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 560px;
+}
+
+@media (max-width: 900px) {
+  .section-container {
+    padding: 8px;
+  }
+
+  .rooms-board {
+    min-height: 720px;
+    padding: 10px;
+  }
+
+  .room-node-shell {
+    width: calc(100% - 20px);
+  }
+
+  .board-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-head {
+    flex-direction: column;
+  }
+}

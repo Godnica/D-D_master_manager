@@ -1,0 +1,20 @@
+<h2 mat-dialog-title>{{ data.editItem ? 'Modifica Stanza' : 'Crea Stanza' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="room-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome stanza</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descrizione</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annulla</button>
+  <button mat-raised-button color="primary" [disabled]="form.invalid" (click)="onSave()">Salva</button>
+</mat-dialog-actions>

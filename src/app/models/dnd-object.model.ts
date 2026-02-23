@@ -43,9 +43,11 @@ export interface DndObject {
 import { Achievement } from '../interfaces/achievement';
 import { BonusMalus } from '../interfaces/bonus-malus';
 import { NPC } from '../interfaces/npc';
+import { AdventureItem } from '../interfaces/item';
 import { Notes } from '../interfaces/notes';
 import { Pgs } from '../interfaces/pgs';
 import { Ability } from '../interfaces/abilities';
+import { Dungeon, Room } from '../interfaces/rooms';
 
 export interface Adventure extends DndObject {
     type: DndObjectType.ADVENTURE;
@@ -57,6 +59,9 @@ export interface Adventure extends DndObject {
     achievements?: Achievement[];
     bonusMalus?: BonusMalus[];
     npcs?: NPC[];
+    items?: AdventureItem[];
+    rooms?: Room[];
+    dungeons?: Dungeon[];
     notes?: Notes[];
     pgs?: Pgs[];
     abilities?: Ability[];

@@ -18,6 +18,21 @@ export const selectNpcs = createSelector(
     (state: AdventureState) => state.npcs
 );
 
+export const selectItems = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.items
+);
+
+export const selectRooms = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.rooms
+);
+
+export const selectDungeons = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.dungeons
+);
+
 export const selectNotes = createSelector(
     selectAdventureState,
     (state: AdventureState) => state.notes

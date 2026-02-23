@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  @if (data.subtitle) {
+    <p class="dialog-subtitle">{{ data.subtitle }}</p>
+  }
+
+  @if (data.options.length > 0) {
+    <mat-list class="options-list">
+      @for (option of data.options; track option.id) {
+        <mat-list-item class="option-item">
+          <div class="option-row">
+            <mat-checkbox
+              [checked]="isSelected(option.id)"
+              (change)="toggle(option.id, $event.checked)"
+            >
+              {{ option.title }}
+            </mat-checkbox>
+            <div class="option-meta">
+              @if (option.badge) {
+                <mat-chip class="mini-chip">{{ option.badge }}</mat-chip>
+              }
+              @if (option.selectedRoomName) {
+                <mat-chip class="mini-chip room-chip">Stanza: {{ option.selectedRoomName }}</mat-chip>
+              }
+            </div>
+          </div>
+          @if (option.subtitle) {
+            <div class="option-subtitle">{{ option.subtitle }}</div>
+          }
+        </mat-list-item>
+      }
+    </mat-list>
+  } @else {
+    <div class="empty-state">Nessun elemento disponibile.</div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annulla</button>
+  <button mat-raised-button color="primary" (click)="save()">{{ data.actionLabel || 'Conferma' }}</button>
+</mat-dialog-actions>

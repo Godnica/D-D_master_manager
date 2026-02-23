@@ -6,13 +6,18 @@ import { NPC } from '../../interfaces/npc';
 import { Notes } from '../../interfaces/notes';
 import { Pgs } from '../../interfaces/pgs';
 import { Ability } from '../../interfaces/abilities';
-import { normalizeNpcs } from '../../utils/npc-abilities.utils';
+import { AdventureItem } from '../../interfaces/item';
+import { Dungeon, Room } from '../../interfaces/rooms';
+import { normalizeItems, normalizeNpcs, normalizeRooms } from '../../utils/npc-abilities.utils';
 
 export interface AdventureState {
     adventureId: string | null;
     achievements: Achievement[];
     bonusMalus: BonusMalus[];
     npcs: NPC[];
+    items: AdventureItem[];
+    rooms: Room[];
+    dungeons: Dungeon[];
     notes: Notes[];
     pgs: Pgs[];
     abilities: Ability[];
@@ -25,6 +30,9 @@ export const initialState: AdventureState = {
     achievements: [],
     bonusMalus: [],
     npcs: [],
+    items: [],
+    rooms: [],
+    dungeons: [],
     notes: [],
     pgs: [],
     abilities: [],
@@ -39,11 +47,14 @@ export const adventureReducer = createReducer(
         adventureId,
         isLoading: true
     })),
-    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { achievements, bonusMalus, npcs, notes, pgs, abilities }) => ({
+    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { achievements, bonusMalus, npcs, items, rooms, dungeons, notes, pgs, abilities }) => ({
         ...state,
         achievements,
         bonusMalus: bonusMalus || [],
         npcs: normalizeNpcs(npcs || []),
+        items: normalizeItems(items || []),
+        rooms: normalizeRooms(rooms || []),
+        dungeons: dungeons || [],
         notes,
         pgs,
         abilities: abilities || [],
@@ -56,6 +67,18 @@ export const adventureReducer = createReducer(
     on(AdventureActions.updateNpcs, (state, { npcs }) => ({
         ...state,
         npcs: normalizeNpcs(npcs)
+    })),
+    on(AdventureActions.updateItems, (state, { items }) => ({
+        ...state,
+        items: normalizeItems(items)
+    })),
+    on(AdventureActions.updateRooms, (state, { rooms }) => ({
+        ...state,
+        rooms: normalizeRooms(rooms)
+    })),
+    on(AdventureActions.updateDungeons, (state, { dungeons }) => ({
+        ...state,
+        dungeons
     })),
     on(AdventureActions.updateBonusMalus, (state, { bonusMalus }) => ({
         ...state,

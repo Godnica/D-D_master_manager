@@ -6,9 +6,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
-import { selectPgs } from '../../store/adventure/adventure.selectors';
+import { selectPgs, selectRooms } from '../../store/adventure/adventure.selectors';
 import * as AdventureActions from '../../store/adventure/adventure.actions';
 import { Pgs } from '../../interfaces/pgs';
+import { Room } from '../../interfaces/rooms';
 import { ItemDialogComponent } from '../dialogs/item-dialog.component';
 import { ConfirmDialogComponent } from '../dialogs/confirm-dialog.component';
 import { Observable } from 'rxjs';
@@ -36,6 +37,7 @@ export class PgsCardComponent {
   private dialog = inject(MatDialog);
 
   pgs$: Observable<Pgs[]> = this.store.select(selectPgs);
+  rooms$: Observable<Room[]> = this.store.select(selectRooms);
 
   addItem() {
     const dialogRef = this.dialog.open(ItemDialogComponent, {
@@ -92,5 +94,13 @@ export class PgsCardComponent {
         });
       }
     });
+  }
+
+  getRoomName(roomId: string, rooms: Room[]): string {
+    if (!roomId) {
+      return '';
+    }
+
+    return rooms.find(room => room.id === roomId)?.name || 'Stanza sconosciuta';
   }
 }

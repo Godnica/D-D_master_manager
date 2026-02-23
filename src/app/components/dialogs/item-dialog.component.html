@@ -212,14 +212,15 @@
 
                 @if (getPngImagePreview()) {
                 <div class="image-preview-section">
-                    <div class="section-label">Anteprima immagine PNG</div>
-                    <img [src]="getPngImagePreview()" alt="Anteprima PNG" class="png-image-preview">
+                    <div class="section-label">Anteprima immagine {{ getAbilityCarrierLabel() }}</div>
+                    <img [src]="getPngImagePreview()" [alt]="'Anteprima ' + getAbilityCarrierLabel()"
+                        class="png-image-preview">
                 </div>
                 }
 
                 <div class="png-abilities-section">
                     <div class="png-abilities-header">
-                        <div class="section-label">Abilità del PNG</div>
+                        <div class="section-label">Abilità {{ getAbilityCarrierArticleLabel() }}</div>
                         <div class="section-actions">
                             <button type="button" mat-stroked-button (click)="openAbilityImportDialog('merge')">
                                 Importa abilità
@@ -233,8 +234,65 @@
                         </div>
                     </div>
                     <div class="section-hint">
-                        Le abilità vengono copiate dalla libreria "Prove Abilità". Nel PNG puoi testarle senza
+                        Le abilità vengono copiate dalla libreria "Prove Abilità". Nel {{ getAbilityCarrierLabel() }}
+                        puoi testarle senza
                         modificare l'originale.
+                    </div>
+
+                    @if (getPngAbilities().length > 0) {
+                    <div class="png-ability-list">
+                        @for (ability of getPngAbilities(); track ability.id) {
+                        <div class="png-ability-item">
+                            <div class="png-ability-meta">
+                                <div class="png-ability-name">{{ ability.name }}</div>
+                                <div class="png-ability-tags">
+                                    <span class="ability-status" [class.tested]="ability.tested"
+                                        [class.not-tested]="!ability.tested">
+                                        {{ ability.tested ? 'Testata' : 'Non testata' }}
+                                    </span>
+                                    <span class="ability-cd">CD {{ ability.cd }}</span>
+                                </div>
+                            </div>
+                            <button type="button" mat-icon-button color="warn" (click)="removePngAbility(ability.id)">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        </div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="empty-abilities">Nessuna abilità importata.</div>
+                    }
+                </div>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'Item'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Descrizione</mat-label>
+                    <textarea matInput formControlName="description" rows="3"></textarea>
+                </mat-form-field>
+
+                <div class="item-flags-row">
+                    <mat-checkbox formControlName="trap">Questo oggetto è una trappola</mat-checkbox>
+                </div>
+
+                <div class="png-abilities-section">
+                    <div class="png-abilities-header">
+                        <div class="section-label">Abilità {{ getAbilityCarrierArticleLabel() }}</div>
+                        <div class="section-actions">
+                            <button type="button" mat-stroked-button (click)="openAbilityImportDialog('merge')">
+                                Importa abilità
+                            </button>
+                            @if (getPngAbilities().length > 0) {
+                            <button type="button" mat-stroked-button color="warn"
+                                (click)="openAbilityImportDialog('replace')">
+                                Sostituisci
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    <div class="section-hint">
+                        Le abilità vengono copiate dalla libreria "Prove Abilità". Nell'oggetto puoi testarle e
+                        modificare la copia senza toccare l'abilità originale.
                     </div>
 
                     @if (getPngAbilities().length > 0) {

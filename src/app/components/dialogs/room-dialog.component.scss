@@ -1,0 +1,11 @@
+.room-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+  min-width: min(88vw, 520px);
+}
+
+mat-form-field {
+  width: 100%;
+}

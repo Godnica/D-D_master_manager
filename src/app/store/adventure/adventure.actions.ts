@@ -5,6 +5,8 @@ import { NPC } from '../../interfaces/npc';
 import { Notes } from '../../interfaces/notes';
 import { Pgs } from '../../interfaces/pgs';
 import { Ability } from '../../interfaces/abilities';
+import { AdventureItem } from '../../interfaces/item';
+import { Dungeon, Room } from '../../interfaces/rooms';
 
 export const loadAdventureEnvironment = createAction(
     '[Adventure] Load Environment',
@@ -13,7 +15,7 @@ export const loadAdventureEnvironment = createAction(
 
 export const loadAdventureEnvironmentSuccess = createAction(
     '[Adventure] Load Environment Success',
-    props<{ achievements: Achievement[], bonusMalus: BonusMalus[], npcs: NPC[], notes: Notes[], pgs: Pgs[], abilities: Ability[] }>()
+    props<{ achievements: Achievement[], bonusMalus: BonusMalus[], npcs: NPC[], items: AdventureItem[], rooms: Room[], dungeons: Dungeon[], notes: Notes[], pgs: Pgs[], abilities: Ability[] }>()
 );
 
 export const updateAchievements = createAction(
@@ -24,6 +26,21 @@ export const updateAchievements = createAction(
 export const updateNpcs = createAction(
     '[Adventure] Update NPCS',
     props<{ npcs: NPC[] }>()
+);
+
+export const updateItems = createAction(
+    '[Adventure] Update Items',
+    props<{ items: AdventureItem[] }>()
+);
+
+export const updateRooms = createAction(
+    '[Adventure] Update Rooms',
+    props<{ rooms: Room[] }>()
+);
+
+export const updateDungeons = createAction(
+    '[Adventure] Update Dungeons',
+    props<{ dungeons: Dungeon[] }>()
 );
 
 export const updateBonusMalus = createAction(

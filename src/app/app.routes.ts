@@ -19,6 +19,14 @@ export const routes: Routes = [
         canActivate: [authGuard],
         children: [
             {
+                path: 'stanze',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/rooms/rooms-section.component').then(m => m.RoomsSectionComponent)
+            },
+            {
+                path: 'items',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/items/items-section.component').then(m => m.ItemsSectionComponent)
+            },
+            {
                 path: 'png',
                 loadComponent: () => import('./pages/adventure-dashboard/sections/npcs/npcs-section.component').then(m => m.NpcsSectionComponent)
             },

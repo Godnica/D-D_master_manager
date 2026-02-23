@@ -1,0 +1,61 @@
+.dialog-content {
+  min-width: min(92vw, 720px);
+  max-height: 70vh;
+}
+
+.dialog-subtitle {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-item {
+  height: auto !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.option-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.option-subtitle {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.15rem;
+}
+
+.mini-chip {
+  --mdc-chip-label-text-size: 0.65rem;
+  min-height: 20px !important;
+  height: 20px !important;
+}
+
+.room-chip {
+  background: rgba(59, 130, 246, 0.08) !important;
+  color: #1d4ed8 !important;
+}
+
+.empty-state {
+  padding: 24px;
+  text-align: center;
+  color: #64748b;
+}

@@ -10,6 +10,7 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 
 
 
+
 ## ✅ Completed Tasks
 
 | ID | Task | Completed Date | Agent |
@@ -45,6 +46,20 @@ This file tracks the progress of the D&D Assistant project. The **Manager Agent*
 | TASK-032 | Extend PNG create/edit dialog to support ability import entrypoint and safe replacement/merge policies for already assigned abilities | 2026-02-20 | Codex |
 | TASK-033 | Add tests for reducers/services/components covering import, outcome selection, repeatable behavior, and Firebase synchronization | 2026-02-20 | Codex |
 | TASK-034 | Update project documentation and `DEVELOPMENT_HISTORY.md` with architecture decisions and completed PNG ability workflow milestones | 2026-02-20 | Codex |
+| TASK-035 | Extract PNG embedded ability panel UI (currently in `npcs-section.component.html`) into a reusable standalone component with separate template/styles | 2026-02-23 | Codex |
+| TASK-036 | Enable editing of imported PNG ability copies from the new reusable component, preserving local `tested/result` state and without mutating the source ability template | 2026-02-23 | Codex |
+| TASK-037 | Update `DEVELOPMENT_HISTORY.md` and task registry for the PNG ability component extraction + local-edit workflow | 2026-02-23 | Codex |
+| TASK-038 | Define `Items` entity/model and extend adventure state/Firebase sync pipeline with item collections and embedded ability copies | 2026-02-23 | Codex |
+| TASK-039 | Add `Items` navigation + routed section with CRUD, local image support, trap flag, ability import, and editable copied abilities (same pattern as PNG) | 2026-02-23 | Codex |
+| TASK-040 | Extend shared dialogs/components to support item creation/editing (including copied ability editing) without mutating source ability templates | 2026-02-23 | Codex |
+| TASK-041 | Update `DEVELOPMENT_HISTORY.md` and task registry for the new `Items` section rollout | 2026-02-23 | Codex |
+| TASK-042 | Define `Room`/`Dungeon` persistence in adventure state and Firebase (store actions/reducer/selectors/effects + model integration) | 2026-02-23 | Codex |
+| TASK-043 | Implement `Rooms` routed section with CRUD and room-local copied abilities using `app-npc-ability-panel` (import/edit copy/test outcomes) | 2026-02-23 | Codex |
+| TASK-044 | Implement room imports/associations for NPCs and PGs with unique room assignment rules (`roomId` sync, removal from previous rooms, no in-room editing of NPC refs) | 2026-02-23 | Codex |
+| TASK-045 | Implement room item imports as editable local copies (including editing copied item and copied item abilities) | 2026-02-23 | Codex |
+| TASK-046 | Implement room connections + dungeon workflow (drag & drop overlap detection, dungeon create modal, add room to existing dungeon, room connections updates) | 2026-02-23 | Codex |
+| TASK-047 | Update Home PG panel to display the room name for each PG using room associations | 2026-02-23 | Codex |
+| TASK-048 | Update `DEVELOPMENT_HISTORY.md` and tasks registry for the Rooms/Dungeons release | 2026-02-23 | Codex |
 
 ---
 
