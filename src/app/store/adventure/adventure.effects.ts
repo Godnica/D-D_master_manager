@@ -57,7 +57,8 @@ export class AdventureEffects {
                 AdventureActions.updateDungeons,
                 AdventureActions.updateBonusMalus,
                 AdventureActions.updateNotes,
-                AdventureActions.updatePgs
+                AdventureActions.updatePgs,
+                AdventureActions.updateAbilities
             ),
             withLatestFrom(
                 this.store.select(selectAdventureState),
@@ -74,6 +75,7 @@ export class AdventureEffects {
                 if (action.type === AdventureActions.updateBonusMalus.type) data['bonusMalus'] = state.bonusMalus;
                 if (action.type === AdventureActions.updateNotes.type) data['notes'] = state.notes;
                 if (action.type === AdventureActions.updatePgs.type) data['pgs'] = state.pgs;
+                if (action.type === AdventureActions.updateAbilities.type) data['abilities'] = state.abilities;
 
                 return from(this.adventureService.updateAdventureEnvironment(user!.uid, state.adventureId!, data)).pipe(
                     map(() => ({ type: '[Adventure] Sync Success' })),

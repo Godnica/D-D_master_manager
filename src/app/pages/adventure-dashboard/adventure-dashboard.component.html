@@ -1,5 +1,5 @@
 @if (adventure$ | async; as adventure) {
-<mat-sidenav-container class="dashboard-container">
+<mat-sidenav-container class="dashboard-container" cdkDropListGroup>
     <mat-sidenav mode="side" opened class="sidebar">
         <div class="sidebar-header">
             <img src="assets/images/dnd-logo.png" alt="D&D Logo" class="dnd-logo">
@@ -45,6 +45,38 @@
             <button mat-icon-button [routerLink]="['/adventures', adventure.id]" matTooltip="Home Dashboard">
                 <mat-icon>home</mat-icon>
             </button>
+            }
+            @if (pgChips$ | async; as chips) {
+            @if (chips.length > 0) {
+            <div class="pg-avatars" cdkDropList cdkDropListOrientation="horizontal"
+                cdkDropListSortingDisabled [cdkDropListEnterPredicate]="noDrop">
+                @for (chip of chips; track chip.pg.name) {
+                <div class="pg-chip" cdkDrag [cdkDragData]="chip.pg"
+                    [style.--pg-color]="chip.color" [style.cursor]="'grab'">
+                    <div class="pg-avatar">{{ chip.pg.name[0] }}</div>
+                    <div class="pg-info">
+                        <span class="pg-name">{{ chip.pg.name }}</span>
+                        @if (chip.roomName) {
+                        <span class="pg-room">{{ chip.roomName }}</span>
+                        } @else {
+                        <span class="pg-room no-room">–</span>
+                        }
+                    </div>
+                    <ng-template cdkDragPreview>
+                        <div class="pg-chip-drag-preview" [style.--pg-color]="chip.color">
+                            <div class="pg-avatar">{{ chip.pg.name[0] }}</div>
+                            <div class="pg-info">
+                                <span class="pg-name">{{ chip.pg.name }}</span>
+                                @if (chip.roomName) {
+                                <span class="pg-room">{{ chip.roomName }}</span>
+                                }
+                            </div>
+                        </div>
+                    </ng-template>
+                </div>
+                }
+            </div>
+            }
             }
             <span class="spacer"></span>
             <button mat-icon-button>

@@ -1,0 +1,15 @@
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 0 24px;
+}
+
+h2[mat-dialog-title] {
+  margin: 0;
+}
+
+.dialog-content {
+  padding: 8px 24px 0;
+  min-width: min(460px, 80vw);
+}

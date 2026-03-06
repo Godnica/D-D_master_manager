@@ -17,70 +17,13 @@
         @if (npcs.length > 0) {
           <mat-accordion class="npc-accordion" multi>
             @for (npc of npcs; track npc.id; let npcIndex = $index) {
-              <mat-expansion-panel class="npc-panel">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <div class="npc-title-wrap">
-                      @if (npc.image) {
-                        <button
-                          type="button"
-                          class="npc-avatar-button"
-                          (click)="openNpcImage(npc, $event)"
-                          [attr.aria-label]="'Apri immagine di ' + npc.name"
-                        >
-                          <img class="npc-avatar" [src]="npc.image" [alt]="npc.name" />
-                        </button>
-                      } @else {
-                        <mat-icon class="npc-fallback-avatar">account_circle</mat-icon>
-                      }
-                      <span class="npc-name">{{ npc.name }}</span>
-                    </div>
-                  </mat-panel-title>
-                  <mat-panel-description>
-                    <div class="npc-header-tags">
-                      <span class="tag">{{ (npc.abilities || []).length }} abilità</span>
-                      <span class="tag tested">{{ testedCount(npc) }} testate</span>
-                    </div>
-                  </mat-panel-description>
-                </mat-expansion-panel-header>
-
-                <div class="npc-body">
-                  <div class="npc-top-row">
-                    <div class="npc-description">{{ npc.description }}</div>
-                    <div class="npc-actions">
-                      <button mat-stroked-button (click)="importAbilitiesForNpc(npcIndex, 'merge')">
-                        Importa abilità
-                      </button>
-                      @if ((npc.abilities || []).length > 0) {
-                        <button mat-stroked-button color="warn" (click)="importAbilitiesForNpc(npcIndex, 'replace')">
-                          Sostituisci
-                        </button>
-                      }
-                      <button mat-icon-button (click)="editNpc(npc, npcIndex)">
-                        <mat-icon>edit</mat-icon>
-                      </button>
-                      <button mat-icon-button color="warn" (click)="deleteNpc(npcIndex)">
-                        <mat-icon>delete</mat-icon>
-                      </button>
-                    </div>
-                  </div>
-
-                  @if ((npc.abilities || []).length > 0) {
-                    <div class="ability-accordion">
-                      @for (ability of npc.abilities; track ability.id; let abilityIndex = $index) {
-                        <app-npc-ability-panel
-                          [ability]="ability"
-                          (abilityUpdated)="onNpcAbilityUpdated(npcIndex, abilityIndex, $event)"
-                        ></app-npc-ability-panel>
-                      }
-                    </div>
-                  } @else {
-                    <div class="empty-abilities">
-                      Nessuna abilità assegnata. Usa "Importa abilità" per copiare le prove dal database.
-                    </div>
-                  }
-                </div>
-              </mat-expansion-panel>
+              <app-npc-accordion
+                [npc]="npc"
+                (npcUpdated)="onNpcUpdated(npcIndex, $event)"
+                (editNpcRequested)="editNpc(npc, npcIndex)"
+                (deleteNpcRequested)="deleteNpc(npcIndex)"
+                (abilityExported)="onNpcAbilityExported($event)"
+              />
             }
           </mat-accordion>
         } @else {

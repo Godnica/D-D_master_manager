@@ -18,4 +18,17 @@ body {
     .mat-mdc-button {
         color: white !important;
     }
+
+}
+
+/* Global Drag & Drop Preview Fix */
+.cdk-drag-preview {
+    z-index: 2000 !important;
+    pointer-events: none;
+}
+
+/* Specific chips preview */
+.pg-chip-drag-preview,
+.room-pg-chip.cdk-drag-preview {
+    z-index: 2000 !important;
 }

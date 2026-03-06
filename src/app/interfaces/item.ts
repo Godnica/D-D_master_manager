@@ -6,6 +6,8 @@ export interface AdventureItem {
   description: string;
   abilities?: Ability_for[];
   trap?: boolean;
+  locallyCreated?: boolean;
+  exported?: boolean;
 }
 
 export type Item = AdventureItem;

@@ -12,11 +12,11 @@ import { Store } from '@ngrx/store';
 import { selectAbilities } from '../../../../store/adventure/adventure.selectors';
 import * as AdventureActions from '../../../../store/adventure/adventure.actions';
 import { Ability } from '../../../../interfaces/abilities';
-import { ItemDialogComponent } from '../../../../components/dialogs/item-dialog.component';
 import { ConfirmDialogComponent } from '../../../../components/dialogs/confirm-dialog.component';
 import { Observable, take } from 'rxjs';
 import { Characteristics, CharacteristicsColors } from '../../../../constants/characteristics';
 import { AwardComponent } from '../../../../components/award/award.component';
+import { AbilityFormComponent } from '../../../../components/ability-form/ability-form.component';
 import { AbilityDbService } from '../../../../services/ability-db.service';
 import { AuthService } from '../../../../services/auth.service';
 
@@ -32,7 +32,8 @@ import { AuthService } from '../../../../services/auth.service';
     MatChipsModule,
     MatExpansionModule,
     MatSnackBarModule,
-    AwardComponent
+    AwardComponent,
+    AbilityFormComponent
   ],
   templateUrl: './skill-checks.component.html',
   styleUrl: './skill-checks.component.scss'
@@ -47,6 +48,10 @@ export class SkillChecksComponent {
 
   abilities$: Observable<Ability[]> = this.store.select(selectAbilities);
 
+  showForm = false;
+  formAbility: Ability | null = null;
+  editingIndex: number | null = null;
+
   getCharColor(charName: string): string {
     return CharacteristicsColors[charName.toLowerCase() as Characteristics] || '#666';
   }
@@ -55,39 +60,38 @@ export class SkillChecksComponent {
     return ability.assignedBonusMalus || [];
   }
 
-  addItem() {
-    const dialogRef = this.dialog.open(ItemDialogComponent, {
-      data: { type: 'Prova' },
-      width: '860px',
-      maxWidth: '92vw'
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.abilities$.pipe(take(1)).subscribe(current => {
-          const updated = [...current, result];
-          this.persistAbilityChanges(current, updated);
-        });
-      }
-    });
+  addItem(): void {
+    this.formAbility = null;
+    this.editingIndex = null;
+    this.showForm = true;
   }
 
-  editItem(item: Ability, index: number) {
-    const dialogRef = this.dialog.open(ItemDialogComponent, {
-      data: { type: 'Prova', editItem: item },
-      width: '860px',
-      maxWidth: '92vw'
-    });
+  editItem(item: Ability, index: number): void {
+    this.formAbility = item;
+    this.editingIndex = index;
+    this.showForm = true;
+  }
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.abilities$.pipe(take(1)).subscribe(current => {
-          const updated = [...current];
-          updated[index] = result;
-          this.persistAbilityChanges(current, updated);
-        });
+  onFormSaved(ability: Ability): void {
+    this.abilities$.pipe(take(1)).subscribe(current => {
+      let updated: Ability[];
+      if (this.editingIndex !== null) {
+        updated = [...current];
+        updated[this.editingIndex] = ability;
+      } else {
+        updated = [...current, ability];
       }
+      this.persistAbilityChanges(current, updated);
     });
+    this.showForm = false;
+    this.formAbility = null;
+    this.editingIndex = null;
+  }
+
+  onFormCancelled(): void {
+    this.showForm = false;
+    this.formAbility = null;
+    this.editingIndex = null;
   }
 
   deleteItem(index: number) {

@@ -7,4 +7,6 @@ export interface NPC {
     image?: string;
     abilities?: Ability_for[];
     roomId: string;
+    locallyCreated?: boolean;
+    exported?: boolean;
 }

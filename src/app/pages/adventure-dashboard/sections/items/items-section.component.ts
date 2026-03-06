@@ -8,12 +8,13 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import * as AdventureActions from '../../../../store/adventure/adventure.actions';
-import { selectItems } from '../../../../store/adventure/adventure.selectors';
+import { selectAbilities, selectItems } from '../../../../store/adventure/adventure.selectors';
 import { AdventureItem } from '../../../../interfaces/item';
-import { Ability_for } from '../../../../interfaces/abilities';
+import { Ability, Ability_for } from '../../../../interfaces/abilities';
 import { ItemDialogComponent } from '../../../../components/dialogs/item-dialog.component';
 import { ConfirmDialogComponent } from '../../../../components/dialogs/confirm-dialog.component';
 import { ImportAbilitiesDialogComponent } from '../../../../components/dialogs/import-abilities-dialog.component';
+import { AbilityFormComponent } from '../../../../components/ability-form/ability-form.component';
 import { mergeAbilitiesById } from '../../../../utils/npc-abilities.utils';
 import { NpcAbilityPanelComponent } from '../../../../components/npc-ability-panel/npc-ability-panel.component';
 
@@ -27,7 +28,8 @@ import { NpcAbilityPanelComponent } from '../../../../components/npc-ability-pan
     MatButtonModule,
     MatDialogModule,
     MatExpansionModule,
-    NpcAbilityPanelComponent
+    NpcAbilityPanelComponent,
+    AbilityFormComponent
   ],
   templateUrl: './items-section.component.html',
   styleUrl: './items-section.component.scss'
@@ -37,6 +39,9 @@ export class ItemsSectionComponent {
   private dialog = inject(MatDialog);
 
   items$: Observable<AdventureItem[]> = this.store.select(selectItems);
+  abilities$: Observable<Ability[]> = this.store.select(selectAbilities);
+
+  showCreateAbilityForm: Record<number, boolean> = {};
 
   addItem(): void {
     const dialogRef = this.dialog.open(ItemDialogComponent, {
@@ -123,6 +128,66 @@ export class ItemsSectionComponent {
         updatedItems[index] = updatedItem;
         this.store.dispatch(AdventureActions.updateItems({ items: updatedItems }));
       });
+    });
+  }
+
+  toggleItemAbilityForm(itemIndex: number): void {
+    this.showCreateAbilityForm = {
+      ...this.showCreateAbilityForm,
+      [itemIndex]: !this.showCreateAbilityForm[itemIndex]
+    };
+  }
+
+  onItemCreateAbilitySaved(itemIndex: number, ability: Ability): void {
+    this.items$.pipe(take(1)).subscribe(current => {
+      const item = current[itemIndex];
+      if (!item) return;
+
+      const newAbility: Ability_for = {
+        ...ability,
+        tested: false,
+        locallyCreated: true,
+        exported: false
+      };
+      const updatedItem: AdventureItem = {
+        ...item,
+        abilities: [...(item.abilities || []), newAbility]
+      };
+      const updated = [...current];
+      updated[itemIndex] = updatedItem;
+      this.store.dispatch(AdventureActions.updateItems({ items: updated }));
+    });
+    this.showCreateAbilityForm = { ...this.showCreateAbilityForm, [itemIndex]: false };
+  }
+
+  onItemAbilityDeleted(itemIndex: number, abilityIndex: number): void {
+    this.items$.pipe(take(1)).subscribe(current => {
+      const item = current[itemIndex];
+      if (!item) return;
+
+      const abilities = (item.abilities || []).filter((_, i) => i !== abilityIndex);
+      const updatedItem: AdventureItem = { ...item, abilities };
+      const updated = [...current];
+      updated[itemIndex] = updatedItem;
+      this.store.dispatch(AdventureActions.updateItems({ items: updated }));
+    });
+  }
+
+  onItemAbilityExported(itemIndex: number, abilityIndex: number, ability: Ability): void {
+    this.items$.pipe(take(1)).subscribe(currentItems => {
+      const item = currentItems[itemIndex];
+      if (!item) return;
+
+      const abilities = [...(item.abilities || [])];
+      abilities[abilityIndex] = { ...abilities[abilityIndex], exported: true };
+      const updatedItem: AdventureItem = { ...item, abilities };
+      const updated = [...currentItems];
+      updated[itemIndex] = updatedItem;
+      this.store.dispatch(AdventureActions.updateItems({ items: updated }));
+    });
+
+    this.abilities$.pipe(take(1)).subscribe(currentAbilities => {
+      this.store.dispatch(AdventureActions.updateAbilities({ abilities: [...currentAbilities, ability] }));
     });
   }
 

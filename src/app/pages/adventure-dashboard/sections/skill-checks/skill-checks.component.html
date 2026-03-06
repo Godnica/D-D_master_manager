@@ -7,11 +7,19 @@
             <mat-card-title>Prove Abilità</mat-card-title>
             <mat-card-subtitle>Gestione delle prove e difficoltà (CD)</mat-card-subtitle>
             <span class="spacer"></span>
-            <button mat-icon-button color="primary" (click)="addItem()">
-                <mat-icon>add</mat-icon>
+            <button mat-icon-button color="primary" (click)="addItem()" aria-label="Aggiungi prova">
+                <mat-icon>{{ showForm && editingIndex === null ? 'close' : 'add' }}</mat-icon>
             </button>
         </mat-card-header>
         <mat-card-content>
+            @if (showForm) {
+            <app-ability-form
+                [editAbility]="formAbility ?? undefined"
+                (saved)="onFormSaved($event)"
+                (cancelled)="onFormCancelled()"
+            ></app-ability-form>
+            }
+
             @if (abilities$ | async; as abilities) {
             @if (abilities.length > 0) {
             <mat-accordion class="abilities-accordion" multi>
@@ -123,10 +131,12 @@
                 }
             </mat-accordion>
             } @else {
+            @if (!showForm) {
             <div class="empty-state">
                 <p>Nessuna prova di abilità configurata. Aggiungi una prova per definire una sfida per i tuoi giocatori.
                 </p>
             </div>
+            }
             }
             }
         </mat-card-content>

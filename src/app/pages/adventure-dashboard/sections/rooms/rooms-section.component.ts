@@ -1,4 +1,4 @@
-import { CdkDragEnd, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, CdkDragEnd, DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, QueryList, ViewChildren, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,7 +23,12 @@ import { RoomDialogComponent } from '../../../../components/dialogs/room-dialog.
 import { DungeonDialogComponent } from '../../../../components/dialogs/dungeon-dialog.component';
 import { ConfirmDialogComponent } from '../../../../components/dialogs/confirm-dialog.component';
 import { NpcAbilityPanelComponent } from '../../../../components/npc-ability-panel/npc-ability-panel.component';
+import { NpcAccordionComponent } from '../../../../components/npc-accordion/npc-accordion.component';
 import { ItemDialogComponent } from '../../../../components/dialogs/item-dialog.component';
+import { NpcPreviewDialogComponent } from '../../../../components/dialogs/npc-preview-dialog.component';
+import { AbilityFormComponent } from '../../../../components/ability-form/ability-form.component';
+import { NpcFormComponent } from '../../../../components/npc-form/npc-form.component';
+import { ItemFormComponent } from '../../../../components/item-form/item-form.component';
 import { mergeAbilitiesById, mergeItemsById } from '../../../../utils/npc-abilities.utils';
 
 type RoomsVm = {
@@ -47,7 +52,11 @@ type RoomsVm = {
     MatIconModule,
     MatChipsModule,
     DragDropModule,
-    NpcAbilityPanelComponent
+    NpcAbilityPanelComponent,
+    NpcAccordionComponent,
+    AbilityFormComponent,
+    NpcFormComponent,
+    ItemFormComponent
   ],
   templateUrl: './rooms-section.component.html',
   styleUrl: './rooms-section.component.scss'
@@ -76,6 +85,17 @@ export class RoomsSectionComponent implements AfterViewInit {
   });
 
   roomPositions: Record<string, { x: number; y: number }> = {};
+  /** Tracks which room cards are expanded; collapsed by default */
+  expandedRooms: Record<string, boolean> = {};
+  /** Show inline ability form per room (key = roomId) */
+  showRoomAbilityForm: Record<string, boolean> = {};
+  /** Show inline ability form per room+item (key = roomId_itemId) */
+  showRoomItemAbilityForm: Record<string, boolean> = {};
+  /** Show inline NPC creation form per room (key = roomId) */
+  showRoomNpcForm: Record<string, boolean> = {};
+  /** Show inline Item creation form per room (key = roomId) */
+  showRoomItemEntityForm: Record<string, boolean> = {};
+
   private roomNodeElements = new Map<string, HTMLElement>();
   private isProcessingConnection = false;
 
@@ -93,6 +113,24 @@ export class RoomsSectionComponent implements AfterViewInit {
     this.roomNodes.changes
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.refreshRoomNodeMap());
+  }
+
+  isExpanded(roomId: string): boolean {
+    return !!this.expandedRooms[roomId];
+  }
+
+  toggleRoom(roomId: string, event?: Event): void {
+    event?.stopPropagation();
+    this.expandedRooms[roomId] = !this.expandedRooms[roomId];
+  }
+
+  openNpcPreview(npc: NPC, event?: Event): void {
+    event?.stopPropagation();
+    this.dialog.open(NpcPreviewDialogComponent, {
+      width: '760px',
+      maxWidth: '94vw',
+      data: { npc }
+    });
   }
 
   addRoom(): void {
@@ -159,6 +197,7 @@ export class RoomsSectionComponent implements AfterViewInit {
         const dungeons = this.pruneDungeons(vm.dungeons, roomsWithSnapshots);
 
         delete this.roomPositions[room.id];
+        delete this.expandedRooms[room.id];
         this.store.dispatch(AdventureActions.updateNpcs({ npcs }));
         this.store.dispatch(AdventureActions.updatePgs({ pgs }));
         this.store.dispatch(AdventureActions.updateRooms({ rooms: roomsWithSnapshots }));
@@ -187,12 +226,57 @@ export class RoomsSectionComponent implements AfterViewInit {
     });
   }
 
+  // Room ability form (create inline)
+  toggleRoomAbilityForm(roomId: string, event?: Event): void {
+    event?.stopPropagation();
+    this.showRoomAbilityForm = {
+      ...this.showRoomAbilityForm,
+      [roomId]: !this.showRoomAbilityForm[roomId]
+    };
+  }
+
+  onRoomCreateAbilitySaved(roomId: string, ability: Ability): void {
+    const newAbility: Ability_for = {
+      ...ability,
+      tested: false,
+      locallyCreated: true,
+      exported: false
+    };
+    this.updateRoom(roomId, room => ({
+      ...room,
+      abilities: [...(room.abilities || []), newAbility]
+    }));
+    this.showRoomAbilityForm = { ...this.showRoomAbilityForm, [roomId]: false };
+  }
+
   onRoomAbilityUpdated(roomId: string, abilityIndex: number, updatedAbility: Ability_for): void {
     this.updateRoom(roomId, room => {
       const abilities = [...(room.abilities || [])];
       abilities[abilityIndex] = updatedAbility;
       return { ...room, abilities };
     });
+  }
+
+  onRoomAbilityDeleted(roomId: string, abilityIndex: number): void {
+    this.updateRoom(roomId, room => ({
+      ...room,
+      abilities: (room.abilities || []).filter((_, i) => i !== abilityIndex)
+    }));
+  }
+
+  onRoomAbilityExported(ability: Ability): void {
+    this.abilities$.pipe(take(1)).subscribe(current => {
+      this.store.dispatch(AdventureActions.updateAbilities({ abilities: [...current, ability] }));
+    });
+  }
+
+  onRoomAbilityExportedWithIndex(roomId: string, abilityIndex: number, ability: Ability): void {
+    this.updateRoom(roomId, room => {
+      const abilities = [...(room.abilities || [])];
+      abilities[abilityIndex] = { ...abilities[abilityIndex], exported: true };
+      return { ...room, abilities };
+    });
+    this.onRoomAbilityExported(ability);
   }
 
   selectNpcsForRoom(room: Room, event?: Event): void {
@@ -211,7 +295,7 @@ export class RoomsSectionComponent implements AfterViewInit {
         maxWidth: '94vw',
         data: {
           title: `Associa NPC a "${room.name}"`,
-          subtitle: 'Se un NPC è già assegnato a un’altra stanza, verrà spostato automaticamente.',
+          subtitle: 'Se un NPC è già assegnato a un\'altra stanza, verrà spostato automaticamente.',
           actionLabel: 'Salva associazioni',
           options,
           selectedIds: vm.npcs.filter(npc => npc.roomId === room.id).map(npc => npc.id)
@@ -241,6 +325,130 @@ export class RoomsSectionComponent implements AfterViewInit {
     });
   }
 
+  // Room NPC management
+  onRoomNpcUpdated(npc: NPC, roomId: string): void {
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      if (npc.locallyCreated) {
+        // Local NPC: update only in room.npgs, not in global store yet
+        const updatedRooms = vm.rooms.map(r =>
+          r.id !== roomId ? r : { ...r, npgs: (r.npgs || []).map(n => n.id === npc.id ? npc : n) }
+        );
+        this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+      } else {
+        const updatedNpcs = vm.npcs.map(n => (n.id === npc.id ? npc : n));
+        const updatedRooms = this.rebuildRoomAssignments(vm.rooms, updatedNpcs, vm.pgs);
+        this.store.dispatch(AdventureActions.updateNpcs({ npcs: updatedNpcs }));
+        this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+      }
+    });
+  }
+
+  onRoomNpcAbilityExported(ability: Ability): void {
+    this.abilities$.pipe(take(1)).subscribe(current => {
+      this.store.dispatch(AdventureActions.updateAbilities({ abilities: [...current, ability] }));
+    });
+  }
+
+  onRoomNpcExported(roomId: string, npc: NPC): void {
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      // Mark as exported in room.npgs
+      const updatedRooms = vm.rooms.map(r =>
+        r.id !== roomId ? r : {
+          ...r,
+          npgs: (r.npgs || []).map(n => n.id === npc.id ? { ...n, exported: true } : n)
+        }
+      );
+      // Add to global npcs with roomId so rebuildRoomAssignments picks it up
+      const updatedNpcs = [...vm.npcs, { ...npc, roomId }];
+      this.store.dispatch(AdventureActions.updateNpcs({ npcs: updatedNpcs }));
+      this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+    });
+  }
+
+  toggleRoomNpcForm(roomId: string, event?: Event): void {
+    event?.stopPropagation();
+    this.showRoomNpcForm = { ...this.showRoomNpcForm, [roomId]: !this.showRoomNpcForm[roomId] };
+  }
+
+  onRoomCreateNpcSaved(roomId: string, npc: NPC): void {
+    const localNpc: NPC = { ...npc, locallyCreated: true, exported: false, roomId };
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      const updatedRooms = vm.rooms.map(r =>
+        r.id !== roomId ? r : { ...r, npgs: [...(r.npgs || []), localNpc] }
+      );
+      this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+      this.showRoomNpcForm = { ...this.showRoomNpcForm, [roomId]: false };
+    });
+  }
+
+  toggleRoomItemEntityForm(roomId: string, event?: Event): void {
+    event?.stopPropagation();
+    this.showRoomItemEntityForm = { ...this.showRoomItemEntityForm, [roomId]: !this.showRoomItemEntityForm[roomId] };
+  }
+
+  onRoomCreateItemEntitySaved(roomId: string, item: AdventureItem): void {
+    const localItem: AdventureItem = { ...item, locallyCreated: true, exported: false };
+    this.updateRoom(roomId, room => ({ ...room, items: [...(room.items || []), localItem] }));
+    this.showRoomItemEntityForm = { ...this.showRoomItemEntityForm, [roomId]: false };
+  }
+
+  onRoomItemEntityExported(roomId: string, itemId: string, item: AdventureItem, event?: Event): void {
+    event?.stopPropagation();
+    this.updateRoom(roomId, room => ({
+      ...room,
+      items: (room.items || []).map(i => i.id === itemId ? { ...i, exported: true } : i)
+    }));
+    const { locallyCreated: _lc, exported: _ex, ...cleanItem } = item;
+    this.items$.pipe(take(1)).subscribe(currentItems => {
+      this.store.dispatch(AdventureActions.updateItems({ items: [...currentItems, cleanItem as AdventureItem] }));
+    });
+  }
+
+  onRoomNpcEditRequested(npc: NPC, roomId: string): void {
+    const dialogRef = this.dialog.open(ItemDialogComponent, {
+      data: { type: 'Png', editItem: npc },
+      width: '900px',
+      maxWidth: '95vw'
+    });
+
+    dialogRef.afterClosed().subscribe((result: NPC | undefined) => {
+      if (!result) return;
+      this.vm$.pipe(take(1)).subscribe(vm => {
+        if (npc.locallyCreated) {
+          const updatedRooms = vm.rooms.map(r =>
+            r.id !== roomId ? r : {
+              ...r,
+              npgs: (r.npgs || []).map(n => n.id === npc.id ? { ...result, locallyCreated: true, exported: npc.exported, roomId } : n)
+            }
+          );
+          this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+        } else {
+          const updatedNpcs = vm.npcs.map(n => (n.id === npc.id ? result : n));
+          const updatedRooms = this.rebuildRoomAssignments(vm.rooms, updatedNpcs, vm.pgs);
+          this.store.dispatch(AdventureActions.updateNpcs({ npcs: updatedNpcs }));
+          this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+        }
+      });
+    });
+  }
+
+  onRoomNpcDeleteRequested(npc: NPC, roomId: string): void {
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      if (npc.locallyCreated) {
+        // Remove only from room.npgs
+        const updatedRooms = vm.rooms.map(r =>
+          r.id !== roomId ? r : { ...r, npgs: (r.npgs || []).filter(n => n.id !== npc.id) }
+        );
+        this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+      } else {
+        const updatedNpcs = vm.npcs.map(n => (n.id === npc.id ? { ...n, roomId: '' } : n));
+        const updatedRooms = this.rebuildRoomAssignments(vm.rooms, updatedNpcs, vm.pgs);
+        this.store.dispatch(AdventureActions.updateNpcs({ npcs: updatedNpcs }));
+        this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+      }
+    });
+  }
+
   selectPgsForRoom(room: Room, event?: Event): void {
     event?.stopPropagation();
     this.vm$.pipe(take(1)).subscribe(vm => {
@@ -257,7 +465,7 @@ export class RoomsSectionComponent implements AfterViewInit {
         maxWidth: '94vw',
         data: {
           title: `Associa PG a "${room.name}"`,
-          subtitle: 'Se un PG è già assegnato a un’altra stanza, verrà spostato automaticamente.',
+          subtitle: 'Se un PG è già assegnato a un\'altra stanza, verrà spostato automaticamente.',
           actionLabel: 'Salva associazioni',
           options,
           selectedIds: vm.pgs.filter(pg => pg.roomId === room.id).map(pg => pg.name)
@@ -374,6 +582,65 @@ export class RoomsSectionComponent implements AfterViewInit {
     });
   }
 
+  // Room item ability form (create inline)
+  getItemFormKey(roomId: string, itemId: string): string {
+    return `${roomId}_${itemId}`;
+  }
+
+  toggleRoomItemAbilityForm(roomId: string, itemId: string, event?: Event): void {
+    event?.stopPropagation();
+    const key = this.getItemFormKey(roomId, itemId);
+    this.showRoomItemAbilityForm = {
+      ...this.showRoomItemAbilityForm,
+      [key]: !this.showRoomItemAbilityForm[key]
+    };
+  }
+
+  onRoomItemCreateAbilitySaved(roomId: string, itemId: string, ability: Ability): void {
+    const newAbility: Ability_for = {
+      ...ability,
+      tested: false,
+      locallyCreated: true,
+      exported: false
+    };
+    this.updateRoom(roomId, room => ({
+      ...room,
+      items: (room.items || []).map(item =>
+        item.id === itemId
+          ? { ...item, abilities: [...(item.abilities || []), newAbility] }
+          : item
+      )
+    }));
+    const key = this.getItemFormKey(roomId, itemId);
+    this.showRoomItemAbilityForm = { ...this.showRoomItemAbilityForm, [key]: false };
+  }
+
+  onRoomItemAbilityDeleted(roomId: string, itemId: string, abilityIndex: number): void {
+    this.updateRoom(roomId, room => ({
+      ...room,
+      items: (room.items || []).map(item =>
+        item.id === itemId
+          ? { ...item, abilities: (item.abilities || []).filter((_, i) => i !== abilityIndex) }
+          : item
+      )
+    }));
+  }
+
+  onRoomItemAbilityExported(roomId: string, itemId: string, abilityIndex: number, ability: Ability): void {
+    this.updateRoom(roomId, room => ({
+      ...room,
+      items: (room.items || []).map(item => {
+        if (item.id !== itemId) return item;
+        const abilities = [...(item.abilities || [])];
+        abilities[abilityIndex] = { ...abilities[abilityIndex], exported: true };
+        return { ...item, abilities };
+      })
+    }));
+    this.abilities$.pipe(take(1)).subscribe(current => {
+      this.store.dispatch(AdventureActions.updateAbilities({ abilities: [...current, ability] }));
+    });
+  }
+
   onRoomDragEnded(room: Room, event: CdkDragEnd, vm: RoomsVm): void {
     const pos = event.source.getFreeDragPosition();
     this.roomPositions[room.id] = { x: pos.x, y: pos.y };
@@ -421,6 +688,11 @@ export class RoomsSectionComponent implements AfterViewInit {
     return npcs.filter(npc => npc.roomId === roomId);
   }
 
+  getLocalOnlyNpcs(room: Room, npcs: NPC[]): NPC[] {
+    const globalIds = new Set(this.getAssignedNpcs(room.id, npcs).map(n => n.id));
+    return (room.npgs || []).filter(n => n.locallyCreated && !globalIds.has(n.id));
+  }
+
   getAssignedPgs(roomId: string, pgs: Pgs[]): Pgs[] {
     return pgs.filter(pg => pg.roomId === roomId);
   }
@@ -431,6 +703,43 @@ export class RoomsSectionComponent implements AfterViewInit {
 
   trackRoom(_: number, room: Room): string {
     return room.id;
+  }
+
+  private readonly ROOM_COLORS = [
+    '#ef4444', '#3b82f6', '#22c55e', '#a855f7',
+    '#f97316', '#14b8a6', '#ec4899', '#f59e0b'
+  ];
+
+  getPgChipColor(pg: Pgs, pgs: Pgs[]): string {
+    const roomIds = [...new Set(pgs.map(p => p.roomId).filter(Boolean))];
+    const idx = roomIds.indexOf(pg.roomId);
+    if (idx < 0 || !pg.roomId) return '#64748b';
+    return this.ROOM_COLORS[idx % this.ROOM_COLORS.length];
+  }
+
+  onPgDroppedToRoom(event: CdkDragDrop<Pgs[]>, targetRoomId: string): void {
+    if (event.previousContainer === event.container) return;
+    const droppedPg: Pgs = event.item.data;
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      const updatedPgs = vm.pgs.map(pg =>
+        pg.name === droppedPg.name ? { ...pg, roomId: targetRoomId } : pg
+      );
+      const updatedRooms = this.rebuildRoomAssignments(vm.rooms, vm.npcs, updatedPgs);
+      this.store.dispatch(AdventureActions.updatePgs({ pgs: updatedPgs }));
+      this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+    });
+  }
+
+  unassignPg(pg: Pgs, event?: Event): void {
+    event?.stopPropagation();
+    this.vm$.pipe(take(1)).subscribe(vm => {
+      const updatedPgs = vm.pgs.map(p =>
+        p.name === pg.name ? { ...p, roomId: '' } : p
+      );
+      const updatedRooms = this.rebuildRoomAssignments(vm.rooms, vm.npcs, updatedPgs);
+      this.store.dispatch(AdventureActions.updatePgs({ pgs: updatedPgs }));
+      this.store.dispatch(AdventureActions.updateRooms({ rooms: updatedRooms }));
+    });
   }
 
   private updateRoom(roomId: string, updater: (room: Room) => Room): void {
@@ -516,11 +825,17 @@ export class RoomsSectionComponent implements AfterViewInit {
   }
 
   private rebuildRoomAssignments(rooms: Room[], npcs: NPC[], pgs: Pgs[]): Room[] {
-    return rooms.map(room => ({
-      ...room,
-      npgs: npcs.filter(npc => npc.roomId === room.id),
-      pgs: pgs.filter(pg => pg.roomId === room.id)
-    }));
+    return rooms.map(room => {
+      const globalNpcsForRoom = npcs.filter(npc => npc.roomId === room.id);
+      const globalIds = new Set(globalNpcsForRoom.map(n => n.id));
+      // Preserve locally created NPCs not yet in global store
+      const localOnly = (room.npgs || []).filter(n => n.locallyCreated && !globalIds.has(n.id));
+      return {
+        ...room,
+        npgs: [...globalNpcsForRoom, ...localOnly],
+        pgs: pgs.filter(pg => pg.roomId === room.id)
+      };
+    });
   }
 
   private pruneDungeons(dungeons: Dungeon[], rooms: Room[]): Dungeon[] {

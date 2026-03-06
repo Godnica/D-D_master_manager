@@ -38,6 +38,10 @@
                       <button mat-stroked-button (click)="importAbilitiesForItem(itemIndex, 'merge')">
                         Importa abilità
                       </button>
+                      <button mat-stroked-button color="primary" (click)="toggleItemAbilityForm(itemIndex)">
+                        <mat-icon>{{ showCreateAbilityForm[itemIndex] ? 'close' : 'add' }}</mat-icon>
+                        Nuova abilità
+                      </button>
                       @if ((item.abilities || []).length > 0) {
                         <button mat-stroked-button color="warn" (click)="importAbilitiesForItem(itemIndex, 'replace')">
                           Sostituisci
@@ -52,19 +56,27 @@
                     </div>
                   </div>
 
+                  @if (showCreateAbilityForm[itemIndex]) {
+                    <app-ability-form
+                      (saved)="onItemCreateAbilitySaved(itemIndex, $event)"
+                      (cancelled)="toggleItemAbilityForm(itemIndex)"
+                    ></app-ability-form>
+                  }
+
                   @if ((item.abilities || []).length > 0) {
                     <div class="ability-accordion">
                       @for (ability of item.abilities; track ability.id; let abilityIndex = $index) {
                         <app-npc-ability-panel
                           [ability]="ability"
                           (abilityUpdated)="onItemAbilityUpdated(itemIndex, abilityIndex, $event)"
+                          (abilityDeleted)="onItemAbilityDeleted(itemIndex, abilityIndex)"
+                          (abilityExported)="onItemAbilityExported(itemIndex, abilityIndex, $event)"
                         ></app-npc-ability-panel>
                       }
                     </div>
                   } @else {
                     <div class="empty-abilities">
-                      Nessuna abilità assegnata. Importa prove abilità e modifica la copia locale per personalizzare
-                      l'oggetto.
+                      Nessuna abilità assegnata. Importa prove abilità o crea una nuova abilità per questo oggetto.
                     </div>
                   }
                 </div>

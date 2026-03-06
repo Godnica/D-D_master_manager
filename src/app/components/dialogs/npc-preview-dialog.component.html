@@ -1,0 +1,19 @@
+<div class="dialog-header">
+  <h2 mat-dialog-title>{{ npc.name }}</h2>
+  <button mat-icon-button (click)="close()" aria-label="Chiudi">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dialog-content">
+  <app-npc-accordion
+    [npc]="npc"
+    [readonly]="true"
+    [expanded]="true"
+    (npcUpdated)="onNpcUpdated($event)"
+  />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Chiudi</button>
+</mat-dialog-actions>

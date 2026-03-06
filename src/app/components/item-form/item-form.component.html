@@ -1,0 +1,25 @@
+<div class="item-form-container">
+    <div class="form-title">{{ isEditing ? 'Modifica Item' : 'Nuovo Item' }}</div>
+    <mat-divider></mat-divider>
+
+    <form [formGroup]="form" class="item-form">
+        <mat-form-field appearance="outline">
+            <mat-label>Nome</mat-label>
+            <input matInput formControlName="name" placeholder="Nome dell'oggetto">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Descrizione</mat-label>
+            <textarea matInput formControlName="description" rows="3" placeholder="Descrizione dell'oggetto"></textarea>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="trap">Questo oggetto è una trappola</mat-checkbox>
+    </form>
+
+    <div class="form-actions">
+        <button mat-button (click)="onCancel()">Annulla</button>
+        <button mat-raised-button color="primary" [disabled]="form.invalid" (click)="onSave()">
+            {{ isEditing ? 'Salva modifiche' : 'Crea Item' }}
+        </button>
+    </div>
+</div>

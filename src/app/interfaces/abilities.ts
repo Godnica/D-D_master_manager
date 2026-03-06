@@ -25,4 +25,6 @@ export type AbilityOutcome = 'successo' | 'successoCritico' | 'fallimento' | 'fa
 export interface Ability_for extends Ability {
     tested: boolean;
     result?: AbilityOutcome;
+    locallyCreated?: boolean;
+    exported?: boolean;
 }

@@ -17,248 +17,346 @@
 
     <mat-card-content>
       @if (vm$ | async; as vm) {
-        @if (vm.rooms.length > 0) {
-          <div class="board-toolbar">
-            <div class="board-hint">
-              <mat-icon>open_with</mat-icon>
-              <span>Drag & drop per connettere stanze e creare dungeon</span>
-            </div>
-            <div class="board-stats">
-              <span>{{ vm.rooms.length }} stanze</span>
-              <span>{{ vm.dungeons.length }} dungeon</span>
-            </div>
-          </div>
+      @if (vm.rooms.length > 0) {
+      <div class="board-toolbar">
+        <div class="board-hint">
+          <mat-icon>open_with</mat-icon>
+          <span>Drag & drop per connettere stanze e creare dungeon</span>
+        </div>
+        <div class="board-stats">
+          <span>{{ vm.rooms.length }} stanze</span>
+          <span>{{ vm.dungeons.length }} dungeon</span>
+        </div>
+      </div>
 
-          <div class="rooms-board">
-            @for (room of vm.rooms; track trackRoom($index, room)) {
-              <div
-                class="room-node-shell"
-                cdkDrag
-                [cdkDragBoundary]="'.rooms-board'"
-                [cdkDragFreeDragPosition]="getRoomPosition(room.id)"
-                (cdkDragEnded)="onRoomDragEnded(room, $event, vm)"
-              >
-                <mat-card #roomNode class="room-card" [attr.data-room-id]="room.id">
-                  <div class="room-card-header">
-                    <div class="room-card-title">
-                      <button
-                        type="button"
-                        mat-icon-button
-                        cdkDragHandle
-                        class="drag-handle"
-                        aria-label="Trascina stanza"
-                      >
-                        <mat-icon>drag_indicator</mat-icon>
-                      </button>
-                      <div>
-                        <div class="room-name">{{ room.name }}</div>
-                        <div class="room-id">{{ room.id }}</div>
-                      </div>
+      <div class="rooms-board">
+        @for (room of vm.rooms; track trackRoom($index, room)) {
+        <div class="room-node-shell" cdkDrag [cdkDragBoundary]="'.rooms-board'"
+          [cdkDragFreeDragPosition]="getRoomPosition(room.id)" (cdkDragEnded)="onRoomDragEnded(room, $event, vm)">
+          <mat-card #roomNode class="room-card" [attr.data-room-id]="room.id">
+            <div class="room-card-header">
+              <div class="room-card-title">
+                <div class="room-name">
+                  <button type="button" mat-icon-button cdkDragHandle class="drag-handle" aria-label="Trascina stanza">
+                    <mat-icon>drag_indicator</mat-icon>
+                  </button>
+                  {{ room.name }}
+                </div>
+
+                <div class="room-pg-zone" cdkDropList [cdkDropListData]="getAssignedPgs(room.id, vm.pgs)"
+                  [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="onPgDroppedToRoom($event, room.id)">
+                  @for (pg of getAssignedPgs(room.id, vm.pgs); track pg.name) {
+                  <div class="room-pg-chip" cdkDrag [cdkDragData]="pg" [style.--pg-color]="getPgChipColor(pg, vm.pgs)">
+                    <div class="pg-avatar-sm">{{ pg.name[0] }}</div>
+                    <span class="pg-chip-name">{{ pg.name }}</span>
+                    <button mat-icon-button class="pg-remove-btn" (click)="unassignPg(pg, $event)"
+                      aria-label="Rimuovi PG dalla stanza">
+                      <mat-icon>close</mat-icon>
+                    </button>
+
+                    <!-- Drag Preview -->
+                    <div *cdkDragPreview class="room-pg-chip preview" [style.--pg-color]="getPgChipColor(pg, vm.pgs)">
+                      <div class="pg-avatar-sm">{{ pg.name[0] }}</div>
+                      <span class="pg-chip-name">{{ pg.name }}</span>
                     </div>
-                    <div class="room-actions">
-                      <button mat-icon-button (click)="editRoom(room, $event)" aria-label="Modifica stanza">
+                  </div>
+                  }
+                  @if (getAssignedPgs(room.id, vm.pgs).length === 0) {
+                  <div class="pg-drop-placeholder">
+                    <mat-icon>person_add</mat-icon>
+                    <span>Trascina un PG</span>
+                  </div>
+                  }
+                </div>
+              </div>
+              <div class="room-actions">
+                <button mat-icon-button (click)="toggleRoom(room.id, $event)"
+                  [attr.aria-label]="isExpanded(room.id) ? 'Comprimi stanza' : 'Espandi stanza'">
+                  <mat-icon>{{ isExpanded(room.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+                <button mat-icon-button (click)="editRoom(room, $event)" aria-label="Modifica stanza">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteRoom(room, $event)" aria-label="Elimina stanza">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            @if (isExpanded(room.id)) {
+            <div class="room-description">{{ room.description }}</div>
+
+            <div class="room-meta">
+              @if (getDungeonName(room, vm.dungeons); as dungeonName) {
+              <span class="meta-pill dungeon-pill">
+                <mat-icon>account_tree</mat-icon>
+                Dungeon: {{ dungeonName }}
+              </span>
+              } @else {
+              <span class="meta-pill">
+                <mat-icon>hub</mat-icon>
+                Nessun dungeon
+              </span>
+              }
+
+              <span class="meta-pill">
+                <mat-icon>link</mat-icon>
+                Connessioni: {{ (room.connections || []).length }}
+              </span>
+            </div>
+
+            @if ((room.connections || []).length > 0) {
+            <div class="connections-list">
+              @for (connectionId of room.connections; track connectionId) {
+              <span class="connection-chip">{{ getRoomNameById(connectionId, vm.rooms) }}</span>
+              }
+            </div>
+            }
+
+            <!-- NPC associati -->
+            <div class="room-section">
+              <div class="section-head">
+                <div class="section-title">
+                  <mat-icon>groups</mat-icon>
+                  NPC associati
+                </div>
+                <div class="section-actions">
+                  <button mat-stroked-button (click)="selectNpcsForRoom(room, $event)">Associa NPC</button>
+                  <button mat-stroked-button color="primary" (click)="toggleRoomNpcForm(room.id, $event)">
+                    <mat-icon>{{ showRoomNpcForm[room.id] ? 'close' : 'add' }}</mat-icon>
+                    Nuovo PNG
+                  </button>
+                </div>
+              </div>
+
+              @if (showRoomNpcForm[room.id]) {
+              <app-npc-form
+                (saved)="onRoomCreateNpcSaved(room.id, $event)"
+                (cancelled)="toggleRoomNpcForm(room.id)"
+              ></app-npc-form>
+              }
+
+              @if (getAssignedNpcs(room.id, vm.npcs).length > 0 || getLocalOnlyNpcs(room, vm.npcs).length > 0) {
+              <div class="npc-accordion-list">
+                @for (npc of getAssignedNpcs(room.id, vm.npcs); track npc.id) {
+                <app-npc-accordion
+                  [npc]="npc"
+                  [expanded]="false"
+                  (npcUpdated)="onRoomNpcUpdated($event, room.id)"
+                  (npcExported)="onRoomNpcExported(room.id, $event)"
+                  (editNpcRequested)="onRoomNpcEditRequested(npc, room.id)"
+                  (deleteNpcRequested)="onRoomNpcDeleteRequested(npc, room.id)"
+                  (abilityExported)="onRoomNpcAbilityExported($event)"
+                />
+                }
+                @for (npc of getLocalOnlyNpcs(room, vm.npcs); track npc.id) {
+                <app-npc-accordion
+                  [npc]="npc"
+                  [expanded]="false"
+                  (npcUpdated)="onRoomNpcUpdated($event, room.id)"
+                  (npcExported)="onRoomNpcExported(room.id, $event)"
+                  (editNpcRequested)="onRoomNpcEditRequested(npc, room.id)"
+                  (deleteNpcRequested)="onRoomNpcDeleteRequested(npc, room.id)"
+                  (abilityExported)="onRoomNpcAbilityExported($event)"
+                />
+                }
+              </div>
+              } @else {
+              <div class="empty-inline">
+                Nessun NPC associato. Usa "Associa NPC" per collegare NPC esistenti o "Nuovo PNG" per crearne uno nella stanza.
+              </div>
+              }
+            </div>
+
+            <!-- PG associati -->
+            <div class="room-section">
+              <div class="section-head">
+                <div class="section-title">
+                  <mat-icon>shield</mat-icon>
+                  PG associati
+                </div>
+                <button mat-stroked-button (click)="selectPgsForRoom(room, $event)">Associa PG</button>
+              </div>
+
+              @if (getAssignedPgs(room.id, vm.pgs).length > 0) {
+              <div class="entity-list compact">
+                @for (pg of getAssignedPgs(room.id, vm.pgs); track pg.name) {
+                <div class="entity-row readonly">
+                  <mat-icon class="entity-icon">badge</mat-icon>
+                  <div class="entity-copy">
+                    <div class="entity-title">{{ pg.name }}</div>
+                    <div class="entity-subtitle">Giocatore: {{ pg.player }} | Livello: {{ pg.level }}</div>
+                  </div>
+                </div>
+                }
+              </div>
+              } @else {
+              <div class="empty-inline">Nessun PG associato.</div>
+              }
+            </div>
+
+            <!-- Abilità della stanza -->
+            <div class="room-section">
+              <div class="section-head">
+                <div class="section-title">
+                  <mat-icon>auto_fix_high</mat-icon>
+                  Abilità della stanza
+                </div>
+                <div class="section-actions">
+                  <button mat-stroked-button (click)="importRoomAbilities(room, 'merge', $event)">Importa
+                    abilità</button>
+                  <button mat-stroked-button color="primary" (click)="toggleRoomAbilityForm(room.id, $event)">
+                    <mat-icon>{{ showRoomAbilityForm[room.id] ? 'close' : 'add' }}</mat-icon>
+                    Nuova abilità
+                  </button>
+                  @if ((room.abilities || []).length > 0) {
+                  <button mat-stroked-button color="warn" (click)="importRoomAbilities(room, 'replace', $event)">
+                    Sostituisci
+                  </button>
+                  }
+                </div>
+              </div>
+
+              @if (showRoomAbilityForm[room.id]) {
+              <app-ability-form
+                (saved)="onRoomCreateAbilitySaved(room.id, $event)"
+                (cancelled)="toggleRoomAbilityForm(room.id)"
+              ></app-ability-form>
+              }
+
+              @if ((room.abilities || []).length > 0) {
+              <div class="abilities-stack">
+                @for (ability of room.abilities || []; track ability.id; let abilityIndex = $index) {
+                <app-npc-ability-panel [ability]="ability"
+                  (abilityUpdated)="onRoomAbilityUpdated(room.id, abilityIndex, $event)"
+                  (abilityDeleted)="onRoomAbilityDeleted(room.id, abilityIndex)"
+                  (abilityExported)="onRoomAbilityExportedWithIndex(room.id, abilityIndex, $event)">
+                </app-npc-ability-panel>
+                }
+              </div>
+              } @else {
+              @if (!showRoomAbilityForm[room.id]) {
+              <div class="empty-inline">Nessuna abilità assegnata alla stanza.</div>
+              }
+              }
+            </div>
+
+            <!-- Items della stanza -->
+            <div class="room-section">
+              <div class="section-head">
+                <div class="section-title">
+                  <mat-icon>inventory_2</mat-icon>
+                  Items della stanza (copie locali)
+                </div>
+                <div class="section-actions">
+                  <button mat-stroked-button (click)="importRoomItems(room, 'merge', $event)">Importa items</button>
+                  <button mat-stroked-button color="primary" (click)="toggleRoomItemEntityForm(room.id, $event)">
+                    <mat-icon>{{ showRoomItemEntityForm[room.id] ? 'close' : 'add' }}</mat-icon>
+                    Nuovo Item
+                  </button>
+                  @if ((room.items || []).length > 0) {
+                  <button mat-stroked-button color="warn" (click)="importRoomItems(room, 'replace', $event)">
+                    Sostituisci
+                  </button>
+                  }
+                </div>
+              </div>
+
+              @if (showRoomItemEntityForm[room.id]) {
+              <app-item-form
+                (saved)="onRoomCreateItemEntitySaved(room.id, $event)"
+                (cancelled)="toggleRoomItemEntityForm(room.id)"
+              ></app-item-form>
+              }
+
+              @if ((room.items || []).length > 0) {
+              <div class="room-items-list">
+                @for (item of room.items || []; track item.id) {
+                <div class="room-item-card">
+                  <div class="room-item-head">
+                    <div class="room-item-title">
+                      <mat-icon>inventory_2</mat-icon>
+                      <span>{{ item.name }}</span>
+                      @if (item.trap) {
+                      <span class="trap-badge">Trappola</span>
+                      }
+                    </div>
+                    <div class="room-item-actions">
+                      <button mat-stroked-button color="primary"
+                        (click)="toggleRoomItemAbilityForm(room.id, item.id, $event)"
+                        aria-label="Nuova abilità per item">
+                        <mat-icon>{{ showRoomItemAbilityForm[getItemFormKey(room.id, item.id)] ? 'close' : 'add' }}</mat-icon>
+                        Nuova abilità
+                      </button>
+                      @if (item.locallyCreated && !item.exported) {
+                      <button mat-stroked-button color="accent"
+                        (click)="onRoomItemEntityExported(room.id, item.id, item, $event)"
+                        aria-label="Esporta item">
+                        <mat-icon>upload</mat-icon>
+                        Esporta Item
+                      </button>
+                      }
+                      <button mat-icon-button (click)="editRoomItemCopy(room.id, item.id, $event)"
+                        aria-label="Modifica item">
                         <mat-icon>edit</mat-icon>
                       </button>
-                      <button mat-icon-button color="warn" (click)="deleteRoom(room, $event)" aria-label="Elimina stanza">
+                      <button mat-icon-button color="warn" (click)="removeRoomItemCopy(room.id, item.id, $event)"
+                        aria-label="Rimuovi item">
                         <mat-icon>delete</mat-icon>
                       </button>
                     </div>
                   </div>
 
-                  <div class="room-description">{{ room.description }}</div>
+                  <div class="room-item-description">{{ item.description }}</div>
 
-                  <div class="room-meta">
-                    @if (getDungeonName(room, vm.dungeons); as dungeonName) {
-                      <span class="meta-pill dungeon-pill">
-                        <mat-icon>account_tree</mat-icon>
-                        Dungeon: {{ dungeonName }}
-                      </span>
-                    } @else {
-                      <span class="meta-pill">
-                        <mat-icon>hub</mat-icon>
-                        Nessun dungeon
-                      </span>
-                    }
-
-                    <span class="meta-pill">
-                      <mat-icon>link</mat-icon>
-                      Connessioni: {{ (room.connections || []).length }}
-                    </span>
-                  </div>
-
-                  @if ((room.connections || []).length > 0) {
-                    <div class="connections-list">
-                      @for (connectionId of room.connections; track connectionId) {
-                        <span class="connection-chip">{{ getRoomNameById(connectionId, vm.rooms) }}</span>
-                      }
-                    </div>
+                  @if (showRoomItemAbilityForm[getItemFormKey(room.id, item.id)]) {
+                  <app-ability-form
+                    (saved)="onRoomItemCreateAbilitySaved(room.id, item.id, $event)"
+                    (cancelled)="toggleRoomItemAbilityForm(room.id, item.id)"
+                  ></app-ability-form>
                   }
 
-                  <div class="room-section">
-                    <div class="section-head">
-                      <div class="section-title">
-                        <mat-icon>groups</mat-icon>
-                        NPC associati
-                      </div>
-                      <button mat-stroked-button (click)="selectNpcsForRoom(room, $event)">Associa NPC</button>
-                    </div>
-
-                    @if (getAssignedNpcs(room.id, vm.npcs).length > 0) {
-                      <div class="entity-list">
-                        @for (npc of getAssignedNpcs(room.id, vm.npcs); track npc.id) {
-                          <div class="entity-row readonly">
-                            <mat-icon class="entity-icon">person</mat-icon>
-                            <div class="entity-copy">
-                              <div class="entity-title">{{ npc.name }}</div>
-                              <div class="entity-subtitle">{{ npc.description }}</div>
-                            </div>
-                            <span class="readonly-badge">Rif. sezione PNG</span>
-                          </div>
-                        }
-                      </div>
-                    } @else {
-                      <div class="empty-inline">
-                        Nessun NPC associato. L'associazione aggiorna il `roomId` dell'NPC e lo sposta da eventuali altre stanze.
-                      </div>
+                  @if ((item.abilities || []).length > 0) {
+                  <div class="nested-abilities">
+                    @for (ability of item.abilities || []; track ability.id; let abilityIndex = $index) {
+                    <app-npc-ability-panel [ability]="ability"
+                      (abilityUpdated)="onRoomItemAbilityUpdated(room.id, item.id, abilityIndex, $event)"
+                      (abilityDeleted)="onRoomItemAbilityDeleted(room.id, item.id, abilityIndex)"
+                      (abilityExported)="onRoomItemAbilityExported(room.id, item.id, abilityIndex, $event)">
+                    </app-npc-ability-panel>
                     }
                   </div>
-
-                  <div class="room-section">
-                    <div class="section-head">
-                      <div class="section-title">
-                        <mat-icon>shield</mat-icon>
-                        PG associati
-                      </div>
-                      <button mat-stroked-button (click)="selectPgsForRoom(room, $event)">Associa PG</button>
-                    </div>
-
-                    @if (getAssignedPgs(room.id, vm.pgs).length > 0) {
-                      <div class="entity-list compact">
-                        @for (pg of getAssignedPgs(room.id, vm.pgs); track pg.name) {
-                          <div class="entity-row readonly">
-                            <mat-icon class="entity-icon">badge</mat-icon>
-                            <div class="entity-copy">
-                              <div class="entity-title">{{ pg.name }}</div>
-                              <div class="entity-subtitle">Giocatore: {{ pg.player }} | Livello: {{ pg.level }}</div>
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    } @else {
-                      <div class="empty-inline">Nessun PG associato.</div>
-                    }
+                  } @else {
+                  @if (!showRoomItemAbilityForm[getItemFormKey(room.id, item.id)]) {
+                  <div class="empty-inline small">
+                    Nessuna abilità sull'item. Usa "Nuova abilità" o modifica l'item per importare prove.
                   </div>
-
-                  <div class="room-section">
-                    <div class="section-head">
-                      <div class="section-title">
-                        <mat-icon>auto_fix_high</mat-icon>
-                        Abilità della stanza
-                      </div>
-                      <div class="section-actions">
-                        <button mat-stroked-button (click)="importRoomAbilities(room, 'merge', $event)">Importa abilità</button>
-                        @if ((room.abilities || []).length > 0) {
-                          <button mat-stroked-button color="warn" (click)="importRoomAbilities(room, 'replace', $event)">
-                            Sostituisci
-                          </button>
-                        }
-                      </div>
-                    </div>
-
-                    @if ((room.abilities || []).length > 0) {
-                      <div class="abilities-stack">
-                        @for (ability of room.abilities || []; track ability.id; let abilityIndex = $index) {
-                          <app-npc-ability-panel
-                            [ability]="ability"
-                            (abilityUpdated)="onRoomAbilityUpdated(room.id, abilityIndex, $event)"
-                          ></app-npc-ability-panel>
-                        }
-                      </div>
-                    } @else {
-                      <div class="empty-inline">Nessuna abilità assegnata alla stanza.</div>
-                    }
-                  </div>
-
-                  <div class="room-section">
-                    <div class="section-head">
-                      <div class="section-title">
-                        <mat-icon>inventory_2</mat-icon>
-                        Items della stanza (copie locali)
-                      </div>
-                      <div class="section-actions">
-                        <button mat-stroked-button (click)="importRoomItems(room, 'merge', $event)">Importa items</button>
-                        @if ((room.items || []).length > 0) {
-                          <button mat-stroked-button color="warn" (click)="importRoomItems(room, 'replace', $event)">
-                            Sostituisci
-                          </button>
-                        }
-                      </div>
-                    </div>
-
-                    @if ((room.items || []).length > 0) {
-                      <div class="room-items-list">
-                        @for (item of room.items || []; track item.id) {
-                          <div class="room-item-card">
-                            <div class="room-item-head">
-                              <div class="room-item-title">
-                                <mat-icon>inventory_2</mat-icon>
-                                <span>{{ item.name }}</span>
-                                @if (item.trap) {
-                                  <span class="trap-badge">Trappola</span>
-                                }
-                              </div>
-                              <div class="room-item-actions">
-                                <button mat-icon-button (click)="editRoomItemCopy(room.id, item.id, $event)" aria-label="Modifica item">
-                                  <mat-icon>edit</mat-icon>
-                                </button>
-                                <button
-                                  mat-icon-button
-                                  color="warn"
-                                  (click)="removeRoomItemCopy(room.id, item.id, $event)"
-                                  aria-label="Rimuovi item"
-                                >
-                                  <mat-icon>delete</mat-icon>
-                                </button>
-                              </div>
-                            </div>
-
-                            <div class="room-item-description">{{ item.description }}</div>
-
-                            @if ((item.abilities || []).length > 0) {
-                              <div class="nested-abilities">
-                                @for (ability of item.abilities || []; track ability.id; let abilityIndex = $index) {
-                                  <app-npc-ability-panel
-                                    [ability]="ability"
-                                    (abilityUpdated)="onRoomItemAbilityUpdated(room.id, item.id, abilityIndex, $event)"
-                                  ></app-npc-ability-panel>
-                                }
-                              </div>
-                            } @else {
-                              <div class="empty-inline small">
-                                Nessuna abilità sull'item. Apri modifica item per importare o personalizzare abilità della copia.
-                              </div>
-                            }
-                          </div>
-                        }
-                      </div>
-                    } @else {
-                      <div class="empty-inline">
-                        Nessun item importato. Gli items vengono copiati nella stanza e poi modificati localmente senza toccare la libreria Items.
-                      </div>
-                    }
-                  </div>
-                </mat-card>
+                  }
+                  }
+                </div>
+                }
               </div>
+              } @else {
+              @if (!showRoomItemEntityForm[room.id]) {
+              <div class="empty-inline">
+                Nessun item. Usa "Importa items" per aggiungere dalla libreria o "Nuovo Item" per crearne uno localmente.
+              </div>
+              }
+              }
+            </div>
             }
-          </div>
-        } @else {
-          <div class="empty-state">
-            <mat-icon>castle</mat-icon>
-            <h3>Nessuna stanza creata</h3>
-            <p>Crea la prima stanza e poi trascinala sopra un'altra per costruire un dungeon con connessioni.</p>
-            <button mat-raised-button color="primary" (click)="addRoom()">Crea stanza</button>
-          </div>
+          </mat-card>
+        </div>
         }
+      </div>
+      } @else {
+      <div class="empty-state">
+        <mat-icon>castle</mat-icon>
+        <h3>Nessuna stanza creata</h3>
+        <p>Crea la prima stanza e poi trascinala sopra un'altra per costruire un dungeon con connessioni.</p>
+        <button mat-raised-button color="primary" (click)="addRoom()">Crea stanza</button>
+      </div>
+      }
       }
     </mat-card-content>
   </mat-card>

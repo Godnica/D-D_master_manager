@@ -1,0 +1,97 @@
+.npc-panel {
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.npc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.npc-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.npc-avatar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 999px;
+  cursor: zoom-in;
+}
+
+.npc-fallback-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+  color: #64748b;
+}
+
+.npc-name {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.npc-header-tags {
+  display: flex;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.tag.tested {
+  color: #166534;
+  background: rgba(22, 163, 74, 0.16);
+}
+
+.npc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.npc-top-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.npc-description {
+  color: #475569;
+  line-height: 1.35rem;
+  white-space: pre-wrap;
+}
+
+.npc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ability-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty-abilities {
+  padding: 36px 24px;
+  text-align: center;
+  color: #64748b;
+}

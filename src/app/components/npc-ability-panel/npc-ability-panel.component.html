@@ -33,8 +33,17 @@
             }
           </div>
         }
-        <button type="button" mat-icon-button (click)="editAbility()" aria-label="Modifica abilità del PNG">
+        <button type="button" mat-icon-button (click)="editAbility()" aria-label="Modifica abilità">
           <mat-icon>edit</mat-icon>
+        </button>
+        @if (canExport()) {
+          <button type="button" mat-stroked-button color="accent" (click)="onExport()" aria-label="Esporta abilità al database">
+            <mat-icon>upload</mat-icon>
+            Esporta
+          </button>
+        }
+        <button type="button" mat-icon-button color="warn" (click)="onDelete()" aria-label="Elimina abilità">
+          <mat-icon>delete</mat-icon>
         </button>
       </div>
     </div>

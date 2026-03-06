@@ -1,0 +1,84 @@
+<mat-expansion-panel class="npc-panel" [expanded]="expanded">
+  <mat-expansion-panel-header>
+    <mat-panel-title>
+      <div class="npc-title-wrap">
+        @if (npc.image) {
+          <button
+            type="button"
+            class="npc-avatar-button"
+            (click)="openNpcImage($event)"
+            [attr.aria-label]="'Apri immagine di ' + npc.name"
+          >
+            <img class="npc-avatar" [src]="npc.image" [alt]="npc.name" />
+          </button>
+        } @else {
+          <mat-icon class="npc-fallback-avatar">account_circle</mat-icon>
+        }
+        <span class="npc-name">{{ npc.name }}</span>
+      </div>
+    </mat-panel-title>
+    <mat-panel-description>
+      <div class="npc-header-tags">
+        <span class="tag">{{ (npc.abilities || []).length }} abilità</span>
+        <span class="tag tested">{{ testedCount() }} testate</span>
+      </div>
+    </mat-panel-description>
+  </mat-expansion-panel-header>
+
+  <div class="npc-body">
+    <div class="npc-top-row">
+      <div class="npc-description">{{ npc.description }}</div>
+      @if (!readonly) {
+        <div class="npc-actions">
+          <button mat-stroked-button (click)="importAbilities('merge')">Importa abilità</button>
+          <button mat-stroked-button color="primary" (click)="showCreateAbilityForm = !showCreateAbilityForm">
+            <mat-icon>{{ showCreateAbilityForm ? 'close' : 'add' }}</mat-icon>
+            Nuova abilità
+          </button>
+          @if ((npc.abilities || []).length > 0) {
+            <button mat-stroked-button color="warn" (click)="importAbilities('replace')">Sostituisci</button>
+          }
+          @if (npc.locallyCreated && !npc.exported) {
+            <button mat-stroked-button color="accent" (click)="onNpcExport()">
+              <mat-icon>upload</mat-icon>
+              Esporta PNG
+            </button>
+          }
+          <button mat-icon-button (click)="editNpcRequested.emit()">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteNpcRequested.emit()">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (!readonly && showCreateAbilityForm) {
+      <app-ability-form
+        (saved)="onCreateAbilitySaved($event)"
+        (cancelled)="onCreateAbilityCancelled()"
+      />
+    }
+
+    @if ((npc.abilities || []).length > 0) {
+      <div class="ability-accordion">
+        @for (ability of npc.abilities; track ability.id; let abilityIndex = $index) {
+          <app-npc-ability-panel
+            [ability]="ability"
+            (abilityUpdated)="onAbilityUpdated(abilityIndex, $event)"
+            (abilityDeleted)="onAbilityDeleted(abilityIndex)"
+            (abilityExported)="onAbilityExported($event, abilityIndex)"
+          />
+        }
+      </div>
+    } @else {
+      <div class="empty-abilities">
+        Nessuna abilità assegnata.
+        @if (!readonly) {
+          Usa "Importa abilità" o "Nuova abilità" per aggiungere prove al PNG.
+        }
+      </div>
+    }
+  </div>
+</mat-expansion-panel>

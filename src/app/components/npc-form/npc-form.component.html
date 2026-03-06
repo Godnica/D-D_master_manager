@@ -1,0 +1,43 @@
+<div class="npc-form-container">
+    <div class="form-title">{{ isEditing ? 'Modifica PNG' : 'Nuovo PNG' }}</div>
+    <mat-divider></mat-divider>
+
+    <form [formGroup]="form" class="npc-form">
+        <mat-form-field appearance="outline">
+            <mat-label>Nome</mat-label>
+            <input matInput formControlName="name" placeholder="Nome del personaggio">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Descrizione</mat-label>
+            <textarea matInput formControlName="description" rows="3" placeholder="Descrizione del personaggio"></textarea>
+        </mat-form-field>
+
+        <div class="image-section">
+            <input #imageInput type="file" accept="image/*" class="hidden-file-input" (change)="onImageSelected($event)">
+            <button type="button" mat-stroked-button (click)="imageInput.click()">
+                <mat-icon>upload</mat-icon>
+                Carica immagine
+            </button>
+            @if (getImagePreview()) {
+                <button type="button" mat-stroked-button color="warn" (click)="clearImage()">
+                    <mat-icon>delete</mat-icon>
+                    Rimuovi immagine
+                </button>
+            }
+        </div>
+
+        @if (getImagePreview()) {
+            <div class="image-preview">
+                <img [src]="getImagePreview()" alt="Anteprima PNG" class="preview-img">
+            </div>
+        }
+    </form>
+
+    <div class="form-actions">
+        <button mat-button (click)="onCancel()">Annulla</button>
+        <button mat-raised-button color="primary" [disabled]="form.invalid" (click)="onSave()">
+            {{ isEditing ? 'Salva modifiche' : 'Crea PNG' }}
+        </button>
+    </div>
+</div>

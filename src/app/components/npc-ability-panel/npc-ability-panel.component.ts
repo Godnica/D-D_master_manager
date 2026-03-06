@@ -36,6 +36,8 @@ export class NpcAbilityPanelComponent {
 
   @Input({ required: true }) ability!: Ability_for;
   @Output() abilityUpdated = new EventEmitter<Ability_for>();
+  @Output() abilityDeleted = new EventEmitter<void>();
+  @Output() abilityExported = new EventEmitter<Ability>();
 
   editAbility(): void {
     const dialogRef = this.dialog.open(ItemDialogComponent, {
@@ -130,6 +132,19 @@ export class NpcAbilityPanelComponent {
     };
 
     return labels[result];
+  }
+
+  onDelete(): void {
+    this.abilityDeleted.emit();
+  }
+
+  onExport(): void {
+    const { tested, result, locallyCreated, exported, ...cleanAbility } = this.ability as any;
+    this.abilityExported.emit(cleanAbility as Ability);
+  }
+
+  canExport(): boolean {
+    return !!this.ability.locallyCreated && !this.ability.exported;
   }
 
   private mergeEditedAbility(editedAbility: Ability, currentAbility: Ability_for): Ability_for {
