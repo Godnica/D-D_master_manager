@@ -33,6 +33,14 @@ export const routes: Routes = [
             {
                 path: 'prove',
                 loadComponent: () => import('./pages/adventure-dashboard/sections/skill-checks/skill-checks.component').then(m => m.SkillChecksComponent)
+            },
+            {
+                path: 'tesori',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/treasures/treasures-section.component').then(m => m.TreasuresSectionComponent)
+            },
+            {
+                path: 'incontri',
+                loadComponent: () => import('./pages/adventure-dashboard/sections/encounters/encounters-section.component').then(m => m.EncountersSectionComponent)
             }
         ]
     }

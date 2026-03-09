@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Database, ref, push, set, remove, update, listVal, objectVal } from '@angular/fire/database';
 import { Adventure, DndObjectType, Difficulty } from '../models/dnd-object.model';
+import { TreasureCumulo } from '../interfaces/teasures';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -81,5 +82,23 @@ export class AdventureService {
     async updateAdventureEnvironment(userId: string, adventureId: string, data: Partial<Adventure>): Promise<void> {
         const adventureRef = ref(this.db, `adventures/${userId}/${adventureId}`);
         await update(adventureRef, data);
+    }
+
+    /**
+     * Returns the treasure loot for an adventure from the separate adventure_loot path.
+     */
+    getTreasureLoot(userId: string, adventureId: string): Observable<TreasureCumulo[] | null> {
+        const lootRef = ref(this.db, `adventure_loot/${userId}/${adventureId}`);
+        return objectVal<{ treasures: TreasureCumulo[] }>(lootRef).pipe(
+            map(data => data?.treasures ?? null)
+        );
+    }
+
+    /**
+     * Saves treasure loot for an adventure under the separate adventure_loot path.
+     */
+    async saveTreasureLoot(userId: string, adventureId: string, treasures: TreasureCumulo[]): Promise<void> {
+        const lootRef = ref(this.db, `adventure_loot/${userId}/${adventureId}`);
+        await set(lootRef, JSON.parse(JSON.stringify({ treasures })));
     }
 }

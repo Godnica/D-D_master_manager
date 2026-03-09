@@ -1,0 +1,270 @@
+.treasures-container {
+    padding: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.actions-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: center;
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 24px;
+    color: var(--mat-sys-on-surface-variant, #888);
+
+    mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 16px;
+        opacity: 0.4;
+    }
+
+    p {
+        font-size: 1rem;
+        margin: 0;
+    }
+}
+
+.legend {
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+    margin-bottom: 12px;
+}
+
+mat-expansion-panel {
+    margin-bottom: 8px;
+}
+
+.cumulo-id {
+    font-weight: 600;
+    margin-right: 8px;
+    color: var(--mat-sys-primary, #6750a4);
+}
+
+.cumulo-badge {
+    font-size: 0.8rem;
+    background: var(--mat-sys-secondary-container, #e8def8);
+    color: var(--mat-sys-on-secondary-container, #1d192b);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.magic-indicator,
+.loot-indicator {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+}
+
+.magic-indicator {
+    color: var(--mat-sys-tertiary, #7d5260);
+}
+
+.loot-indicator {
+    color: var(--mat-sys-primary, #6750a4);
+}
+
+.cumulo-content {
+    padding: 8px 0;
+
+    mat-divider {
+        margin: 16px 0;
+    }
+}
+
+.section-block {
+    margin-bottom: 8px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.value-badge {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--mat-sys-on-surface-variant, #888);
+    margin-left: 4px;
+}
+
+.coins-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.coin-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    border-radius: 8px;
+    padding: 8px 16px;
+    min-width: 64px;
+}
+
+.coin-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.coin-label {
+    font-size: 0.72rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.loot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.loot-item {
+    font-size: 0.88rem;
+    padding: 4px 8px;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    border-radius: 4px;
+}
+
+mat-chip-set {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+// ─── Loot assignment ───────────────────────────────────────────────
+
+.assignment-panel {
+    margin-bottom: 24px;
+    border: 2px solid var(--mat-sys-primary, #6750a4);
+
+    .enc-loot-area {
+        min-height: 60px;
+        padding: 12px;
+        background: var(--mat-sys-surface-variant, #f3edf7);
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .enc-empty {
+        color: var(--mat-sys-on-surface-variant, #888);
+        font-style: italic;
+        margin: 0;
+    }
+
+    .enc-coins {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .enc-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .enc-item {
+        background: var(--mat-sys-secondary-container, #e8def8);
+    }
+}
+
+.coin-chip.clickable {
+    cursor: pointer;
+    position: relative;
+
+    &:hover {
+        background: var(--mat-sys-secondary-container, #e8def8);
+    }
+}
+
+.transfer-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    color: var(--mat-sys-primary, #6750a4);
+}
+
+.coin-transfer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    width: 100%;
+
+    .transfer-input {
+        width: 120px;
+    }
+}
+
+.loot-item {
+    cursor: default;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    &[cdkdrag] {
+        cursor: grab;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+}
+
+.drag-hint {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: var(--mat-sys-on-surface-variant, #888);
+    opacity: 0.6;
+}
+
+.cdk-drag-preview {
+    background: var(--mat-sys-primary-container, #eaddff);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.cdk-drag-placeholder {
+    opacity: 0.3;
+    background: var(--mat-sys-outline-variant, #ccc);
+    border-radius: 4px;
+}
+
+.cdk-drop-list-dragging .loot-item:not(.cdk-drag-placeholder) {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}

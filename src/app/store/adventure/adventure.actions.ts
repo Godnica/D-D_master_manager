@@ -7,6 +7,8 @@ import { Pgs } from '../../interfaces/pgs';
 import { Ability } from '../../interfaces/abilities';
 import { AdventureItem } from '../../interfaces/item';
 import { Dungeon, Room } from '../../interfaces/rooms';
+import { TreasureCumulo } from '../../interfaces/teasures';
+import { Encounter } from '../../interfaces/encounters';
 
 export const loadAdventureEnvironment = createAction(
     '[Adventure] Load Environment',
@@ -15,7 +17,7 @@ export const loadAdventureEnvironment = createAction(
 
 export const loadAdventureEnvironmentSuccess = createAction(
     '[Adventure] Load Environment Success',
-    props<{ achievements: Achievement[], bonusMalus: BonusMalus[], npcs: NPC[], items: AdventureItem[], rooms: Room[], dungeons: Dungeon[], notes: Notes[], pgs: Pgs[], abilities: Ability[] }>()
+    props<{ achievements: Achievement[], bonusMalus: BonusMalus[], npcs: NPC[], items: AdventureItem[], rooms: Room[], dungeons: Dungeon[], notes: Notes[], pgs: Pgs[], abilities: Ability[], treasures: TreasureCumulo[], encounters: Encounter[] }>()
 );
 
 export const updateAchievements = createAction(
@@ -61,6 +63,16 @@ export const updatePgs = createAction(
 export const updateAbilities = createAction(
     '[Adventure] Update Abilities',
     props<{ abilities: Ability[] }>()
+);
+
+export const updateTreasures = createAction(
+    '[Adventure] Update Treasures',
+    props<{ treasures: TreasureCumulo[] }>()
+);
+
+export const updateEncounters = createAction(
+    '[Adventure] Update Encounters',
+    props<{ encounters: Encounter[] }>()
 );
 
 export const syncWithFirebase = createAction(

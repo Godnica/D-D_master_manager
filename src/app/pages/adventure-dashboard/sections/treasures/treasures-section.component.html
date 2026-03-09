@@ -1,0 +1,186 @@
+<div class="treasures-container">
+
+    <!-- Loot assignment panel (visible when navigated from an encounter) -->
+    @if (activeEncounter) {
+        <mat-card class="assignment-panel" appearance="outlined">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>shield</mat-icon>
+                <mat-card-title>Assegna loot a: {{ activeEncounter.name }}</mat-card-title>
+                <mat-card-subtitle>Trascina gemme/arte o trasferisci monete dal cumulo all'incontro</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="enc-loot-area"
+                     cdkDropList
+                     [id]="getEncounterLootListId()"
+                     [cdkDropListData]="[]"
+                     (cdkDropListDropped)="onItemDroppedToEncounter($event)">
+                    @if (encounterMoneteEntries().length === 0 && !activeEncounter.treasure?.other?.other && !activeEncounter.treasure?.other?.magic?.length) {
+                        <p class="enc-empty">Nessun loot assegnato ancora</p>
+                    } @else {
+                        @if (encounterMoneteEntries().length) {
+                            <div class="enc-coins">
+                                @for (coin of encounterMoneteEntries(); track coin.key) {
+                                    <span class="coin-chip"><strong>{{ coin.value }}</strong> {{ coinLabel(coin.key) }}</span>
+                                }
+                            </div>
+                        }
+                        @if (activeEncounter.treasure?.other?.other?.data?.length) {
+                            <div class="enc-items">
+                                @for (item of activeEncounter.treasure!.other!.other!.data; track $index) {
+                                    <span class="loot-item enc-item">{{ item }}</span>
+                                }
+                            </div>
+                        }
+                        @if (activeEncounter.treasure?.other?.magic?.length) {
+                            <mat-chip-set>
+                                @for (m of activeEncounter.treasure!.other!.magic!; track $index) {
+                                    <mat-chip>{{ m }}</mat-chip>
+                                }
+                            </mat-chip-set>
+                        }
+                    }
+                </div>
+            </mat-card-content>
+        </mat-card>
+    }
+
+    <!-- Action buttons -->
+    <div class="actions-bar">
+        @if (!activeEncounter) {
+            <button mat-raised-button color="primary" (click)="generate()">
+                <mat-icon>casino</mat-icon>
+                Genera Tesori
+            </button>
+        }
+        @if ((treasures$ | async)?.length && !activeEncounter) {
+            <button mat-stroked-button color="warn" (click)="reset()">
+                <mat-icon>delete_sweep</mat-icon>
+                Reset
+            </button>
+        }
+    </div>
+
+    @if (treasures$ | async; as treasures) {
+        @if (encounters$ | async; as encounters) {
+            @if (treasures.length === 0 && !activeEncounter) {
+                <div class="empty-state">
+                    <mat-icon>diamond</mat-icon>
+                    <p>Nessun tesoro generato. Premi "Genera Tesori" per iniziare.</p>
+                </div>
+            } @else {
+                @if (!activeEncounter) {
+                    <div class="legend">
+                        <span>{{ treasures.length }} cumuli totali</span>
+                    </div>
+                }
+
+                <mat-accordion multi>
+                    @for (cumulo of treasures; track cumulo.id) {
+                        <mat-expansion-panel>
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>
+                                    <span class="cumulo-id">#{{ cumulo.id }}</span>
+                                    <span class="cumulo-badge">Sfida {{ cumulo.divider_title }}</span>
+                                </mat-panel-title>
+                                <mat-panel-description>
+                                    @if (cumulo.other?.magic?.length) {
+                                        <mat-icon class="magic-indicator">auto_fix_high</mat-icon>
+                                    }
+                                    @if (cumulo.other?.other) {
+                                        <mat-icon class="loot-indicator">diamond</mat-icon>
+                                    }
+                                </mat-panel-description>
+                            </mat-expansion-panel-header>
+
+                            <div class="cumulo-content">
+                                <!-- Monete -->
+                                <div class="section-block">
+                                    <h4 class="section-title">
+                                        <mat-icon>monetization_on</mat-icon> Monete
+                                    </h4>
+                                    <div class="coins-row">
+                                        @for (coin of coinEntries(cumulo.monete); track coin.key) {
+                                            <div class="coin-chip" [class.clickable]="activeEncounter !== null"
+                                                 (click)="activeEncounter && toggleCoinTransfer(cumulo.id, coin.key)">
+                                                <span class="coin-value">{{ coin.value | number }}</span>
+                                                <span class="coin-label">{{ coinLabel(coin.key) }}</span>
+                                                @if (activeEncounter) {
+                                                    <mat-icon class="transfer-icon">swap_horiz</mat-icon>
+                                                }
+                                            </div>
+                                            @if (activeEncounter && isCoinTransferVisible(cumulo.id, coin.key)) {
+                                                <div class="coin-transfer-row">
+                                                    <mat-form-field appearance="outline" class="transfer-input">
+                                                        <mat-label>Quantità</mat-label>
+                                                        <input matInput type="number" min="1" [max]="coin.value"
+                                                               [ngModel]="getCoinTransferAmount(cumulo.id, coin.key)"
+                                                               (ngModelChange)="setCoinTransferAmount(cumulo.id, coin.key, $event)">
+                                                    </mat-form-field>
+                                                    <button mat-flat-button color="primary"
+                                                            (click)="transferCoins(treasures, encounters, cumulo.id, coin.key)">
+                                                        Trasferisci
+                                                    </button>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Gemme / Oggetti d'arte -->
+                                @if (cumulo.other?.other) {
+                                    <mat-divider></mat-divider>
+                                    <div class="section-block">
+                                        <h4 class="section-title">
+                                            <mat-icon>diamond</mat-icon>
+                                            {{ cumulo.other!.other!.type | titlecase }}
+                                            <span class="value-badge">{{ cumulo.other!.other!.value }} mo ciascuno</span>
+                                        </h4>
+                                        <div class="loot-list"
+                                             cdkDropList
+                                             [id]="getCumuloListId(cumulo.id, 'other')"
+                                             [cdkDropListConnectedTo]="activeEncounter ? [getEncounterLootListId()] : []"
+                                             [cdkDropListData]="cumulo.other!.other!.data">
+                                            @for (item of cumulo.other!.other!.data; track $index) {
+                                                <span class="loot-item" cdkDrag [cdkDragData]="item">
+                                                    {{ item }}
+                                                    @if (activeEncounter) {
+                                                        <mat-icon class="drag-hint">drag_indicator</mat-icon>
+                                                    }
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                <!-- Oggetti magici -->
+                                @if (cumulo.other?.magic?.length) {
+                                    <mat-divider></mat-divider>
+                                    <div class="section-block">
+                                        <h4 class="section-title">
+                                            <mat-icon>auto_fix_high</mat-icon> Oggetti Magici
+                                        </h4>
+                                        <div cdkDropList
+                                             [id]="getCumuloListId(cumulo.id, 'magic')"
+                                             [cdkDropListConnectedTo]="activeEncounter ? [getEncounterLootListId()] : []"
+                                             [cdkDropListData]="cumulo.other!.magic!">
+                                            <mat-chip-set>
+                                                @for (item of cumulo.other!.magic!; track $index) {
+                                                    <mat-chip cdkDrag [cdkDragData]="item">
+                                                        {{ item }}
+                                                        @if (activeEncounter) {
+                                                            <mat-icon class="drag-hint">drag_indicator</mat-icon>
+                                                        }
+                                                    </mat-chip>
+                                                }
+                                            </mat-chip-set>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </mat-expansion-panel>
+                    }
+                </mat-accordion>
+            }
+        }
+    }
+</div>

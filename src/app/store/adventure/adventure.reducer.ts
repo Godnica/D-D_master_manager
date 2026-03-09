@@ -8,6 +8,8 @@ import { Pgs } from '../../interfaces/pgs';
 import { Ability } from '../../interfaces/abilities';
 import { AdventureItem } from '../../interfaces/item';
 import { Dungeon, Room } from '../../interfaces/rooms';
+import { TreasureCumulo } from '../../interfaces/teasures';
+import { Encounter } from '../../interfaces/encounters';
 import { normalizeItems, normalizeNpcs, normalizeRooms } from '../../utils/npc-abilities.utils';
 
 export interface AdventureState {
@@ -21,6 +23,8 @@ export interface AdventureState {
     notes: Notes[];
     pgs: Pgs[];
     abilities: Ability[];
+    treasures: TreasureCumulo[];
+    encounters: Encounter[];
     isLoading: boolean;
     error: any;
 }
@@ -36,6 +40,8 @@ export const initialState: AdventureState = {
     notes: [],
     pgs: [],
     abilities: [],
+    treasures: [],
+    encounters: [],
     isLoading: false,
     error: null
 };
@@ -47,7 +53,7 @@ export const adventureReducer = createReducer(
         adventureId,
         isLoading: true
     })),
-    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { achievements, bonusMalus, npcs, items, rooms, dungeons, notes, pgs, abilities }) => ({
+    on(AdventureActions.loadAdventureEnvironmentSuccess, (state, { achievements, bonusMalus, npcs, items, rooms, dungeons, notes, pgs, abilities, treasures, encounters }) => ({
         ...state,
         achievements,
         bonusMalus: bonusMalus || [],
@@ -58,6 +64,8 @@ export const adventureReducer = createReducer(
         notes,
         pgs,
         abilities: abilities || [],
+        treasures: treasures || [],
+        encounters: encounters || [],
         isLoading: false
     })),
     on(AdventureActions.updateAchievements, (state, { achievements }) => ({
@@ -95,5 +103,13 @@ export const adventureReducer = createReducer(
     on(AdventureActions.updateAbilities, (state, { abilities }) => ({
         ...state,
         abilities
+    })),
+    on(AdventureActions.updateTreasures, (state, { treasures }) => ({
+        ...state,
+        treasures
+    })),
+    on(AdventureActions.updateEncounters, (state, { encounters }) => ({
+        ...state,
+        encounters
     }))
 );

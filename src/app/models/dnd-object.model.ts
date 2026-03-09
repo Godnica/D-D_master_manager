@@ -48,6 +48,8 @@ import { Notes } from '../interfaces/notes';
 import { Pgs } from '../interfaces/pgs';
 import { Ability } from '../interfaces/abilities';
 import { Dungeon, Room } from '../interfaces/rooms';
+import { TreasureCumulo } from '../interfaces/teasures';
+import { Encounter } from '../interfaces/encounters';
 
 export interface Adventure extends DndObject {
     type: DndObjectType.ADVENTURE;
@@ -65,6 +67,8 @@ export interface Adventure extends DndObject {
     notes?: Notes[];
     pgs?: Pgs[];
     abilities?: Ability[];
+    treasures?: TreasureCumulo[];
+    encounters?: Encounter[];
 }
 
 export interface PG {

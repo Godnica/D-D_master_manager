@@ -52,3 +52,13 @@ export const selectIsLoading = createSelector(
     selectAdventureState,
     (state: AdventureState) => state.isLoading
 );
+
+export const selectTreasures = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.treasures
+);
+
+export const selectEncounters = createSelector(
+    selectAdventureState,
+    (state: AdventureState) => state.encounters
+);

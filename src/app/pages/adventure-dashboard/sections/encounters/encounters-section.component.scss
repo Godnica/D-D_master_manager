@@ -1,0 +1,372 @@
+.encounters-container {
+    padding: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+
+    h2 {
+        margin: 0;
+    }
+}
+
+.new-encounter-card {
+    margin-bottom: 24px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 24px;
+    color: var(--mat-sys-on-surface-variant, #888);
+
+    mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 16px;
+        opacity: 0.4;
+    }
+
+    p {
+        font-size: 1rem;
+        margin: 0;
+    }
+}
+
+.closed-encounter {
+    opacity: 0.7;
+}
+
+.enc-icon {
+    margin-right: 8px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.enc-name {
+    font-weight: 500;
+}
+
+.closed-chip {
+    margin-left: 8px;
+    font-size: 0.75rem;
+    background: var(--mat-sys-secondary-container, #e8def8) !important;
+    color: var(--mat-sys-on-secondary-container, #1d192b) !important;
+}
+
+// ─── Difficulty badges ───────────────────────────────────────────────
+
+.diff-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 8px;
+
+    &.diff-easy {
+        background: #c8e6c9;
+        color: #1b5e20;
+    }
+
+    &.diff-medium {
+        background: #fff9c4;
+        color: #f57f17;
+    }
+
+    &.diff-hard {
+        background: #ffe0b2;
+        color: #e65100;
+    }
+
+    &.diff-lethal {
+        background: #ffcdd2;
+        color: #b71c1c;
+    }
+
+    &.diff-na {
+        background: var(--mat-sys-surface-variant, #f3edf7);
+        color: var(--mat-sys-on-surface-variant, #888);
+    }
+}
+
+.total-xp {
+    font-size: 0.8rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+}
+
+// ─── Encounter content ───────────────────────────────────────────────
+
+.encounter-content {
+    padding: 8px 0;
+
+    mat-divider {
+        margin: 16px 0;
+    }
+}
+
+.enc-description {
+    font-size: 0.9rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+    margin: 0 0 8px 0;
+    font-style: italic;
+}
+
+// ─── Monsters ───────────────────────────────────────────────────────
+
+.monsters-section {
+    margin-bottom: 8px;
+}
+
+.sub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+
+    h4 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+
+        mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+.sub-empty {
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+    font-style: italic;
+    margin: 0;
+}
+
+.monsters-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.monster-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    border-radius: 8px;
+}
+
+.monster-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.monster-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.monster-desc {
+    font-size: 0.78rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+}
+
+.monster-stats {
+    display: flex;
+    gap: 6px;
+}
+
+.stat-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: var(--mat-sys-secondary-container, #e8def8);
+    color: var(--mat-sys-on-secondary-container, #1d192b);
+
+    &.xp {
+        background: var(--mat-sys-primary-container, #eaddff);
+        color: var(--mat-sys-on-primary-container, #21005d);
+    }
+}
+
+.remove-btn {
+    flex-shrink: 0;
+}
+
+// ─── Monster form ────────────────────────────────────────────────────
+
+.monster-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    border-radius: 8px;
+}
+
+.field-name {
+    flex: 2;
+    min-width: 160px;
+}
+
+.field-gs,
+.field-xp {
+    flex: 1;
+    min-width: 80px;
+}
+
+.monster-form-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-top: 8px;
+}
+
+// ─── Treasure section ────────────────────────────────────────────────
+
+.treasure-section {
+    margin-bottom: 8px;
+
+    h4 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 12px 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+
+        mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+.no-treasure {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--mat-sys-on-surface-variant, #888);
+        font-style: italic;
+    }
+}
+
+.treasure-display {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.coins-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.coin-badge {
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    color: var(--mat-sys-on-surface, #1c1b1f);
+}
+
+.items-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.loot-item {
+    font-size: 0.82rem;
+    padding: 3px 8px;
+    background: var(--mat-sys-surface-variant, #f3edf7);
+    border-radius: 4px;
+}
+
+.add-more-btn {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+// ─── Encounter actions ───────────────────────────────────────────────
+
+.encounter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.xp-preview {
+    flex: 1;
+}
+
+.xp-per-pg {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: var(--mat-sys-primary, #6750a4);
+    }
+}
+
+.action-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.resolved-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-surface-variant, #888);
+
+    mat-icon {
+        color: #4caf50;
+    }
+}

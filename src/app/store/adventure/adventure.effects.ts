@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { of, from } from 'rxjs';
-import { switchMap, map, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { of, from, combineLatest } from 'rxjs';
+import { switchMap, map, catchError, withLatestFrom, filter, take } from 'rxjs/operators';
 import * as AdventureActions from './adventure.actions';
 import { AdventureService } from '../../services/adventure.service';
 import { AuthService } from '../../services/auth.service';
@@ -16,16 +16,21 @@ export class AdventureEffects {
     private authService = inject(AuthService);
     private store = inject(Store);
 
-    // Effect to load environment when requested
+    // Effect to load environment + treasure loot when requested
     loadEnvironment$ = createEffect(() =>
         this.actions$.pipe(
             ofType(AdventureActions.loadAdventureEnvironment),
             switchMap(({ adventureId }) =>
                 this.authService.user$.pipe(
                     filter(user => !!user),
+                    take(1),
                     switchMap(user =>
-                        this.adventureService.getAdventure(user!.uid, adventureId).pipe(
-                            map(adventure =>
+                        combineLatest([
+                            this.adventureService.getAdventure(user!.uid, adventureId),
+                            this.adventureService.getTreasureLoot(user!.uid, adventureId)
+                        ]).pipe(
+                            take(1),
+                            map(([adventure, loot]) =>
                                 AdventureActions.loadAdventureEnvironmentSuccess({
                                     achievements: adventure?.achievements || [],
                                     bonusMalus: adventure?.bonusMalus || [],
@@ -35,7 +40,9 @@ export class AdventureEffects {
                                     dungeons: adventure?.dungeons || [],
                                     notes: adventure?.notes || [],
                                     pgs: adventure?.pgs || [],
-                                    abilities: adventure?.abilities || []
+                                    abilities: adventure?.abilities || [],
+                                    encounters: adventure?.encounters || [],
+                                    treasures: loot || []
                                 })
                             ),
                             catchError(error => of({ type: '[Adventure] Load Environment Error', error }))
@@ -46,7 +53,7 @@ export class AdventureEffects {
         )
     );
 
-    // Effect to sync state to Firebase whenever it changes
+    // Effect to sync adventure state to Firebase (excludes treasures — handled separately)
     syncToFirebase$ = createEffect(() =>
         this.actions$.pipe(
             ofType(
@@ -58,7 +65,8 @@ export class AdventureEffects {
                 AdventureActions.updateBonusMalus,
                 AdventureActions.updateNotes,
                 AdventureActions.updatePgs,
-                AdventureActions.updateAbilities
+                AdventureActions.updateAbilities,
+                AdventureActions.updateEncounters
             ),
             withLatestFrom(
                 this.store.select(selectAdventureState),
@@ -76,12 +84,34 @@ export class AdventureEffects {
                 if (action.type === AdventureActions.updateNotes.type) data['notes'] = state.notes;
                 if (action.type === AdventureActions.updatePgs.type) data['pgs'] = state.pgs;
                 if (action.type === AdventureActions.updateAbilities.type) data['abilities'] = state.abilities;
+                if (action.type === AdventureActions.updateEncounters.type) data['encounters'] = state.encounters;
 
                 return from(this.adventureService.updateAdventureEnvironment(user!.uid, state.adventureId!, data)).pipe(
                     map(() => ({ type: '[Adventure] Sync Success' })),
                     catchError(error => of({ type: '[Adventure] Sync Error', error }))
                 );
             })
+        )
+    );
+
+    // Dedicated effect to save treasure loot to adventure_loot path
+    saveTreasureLoot$ = createEffect(() =>
+        this.actions$.pipe(
+            ofType(AdventureActions.updateTreasures),
+            withLatestFrom(
+                this.store.select(selectAdventureState),
+                this.authService.user$
+            ),
+            filter(([, state, user]) => !!user && !!state.adventureId),
+            switchMap(([, state, user]) =>
+                from(this.adventureService.saveTreasureLoot(user!.uid, state.adventureId!, state.treasures)).pipe(
+                    map(() => ({ type: '[Adventure] Loot Sync Success' })),
+                    catchError(error => {
+                        console.error('[Adventure] Loot Sync Error — treasure not saved:', error);
+                        return of({ type: '[Adventure] Loot Sync Error', error });
+                    })
+                )
+            )
         )
     );
 }

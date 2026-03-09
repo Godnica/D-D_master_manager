@@ -1,0 +1,228 @@
+<div class="encounters-container">
+
+    <!-- Header -->
+    <div class="section-header">
+        <h2>Incontri</h2>
+        <button mat-raised-button color="primary" (click)="showNewEncounterForm = !showNewEncounterForm">
+            <mat-icon>add</mat-icon>
+            Aggiungi Incontro
+        </button>
+    </div>
+
+    <!-- New encounter form -->
+    @if (showNewEncounterForm) {
+        @if (vm$ | async; as vm) {
+            <mat-card class="new-encounter-card" appearance="outlined">
+                <mat-card-content>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Nome incontro</mat-label>
+                        <input matInput [(ngModel)]="newEncounterName" placeholder="Es. Agguato nella foresta">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Descrizione</mat-label>
+                        <textarea matInput [(ngModel)]="newEncounterDesc" rows="2"></textarea>
+                    </mat-form-field>
+                    <div class="form-actions">
+                        <button mat-flat-button color="primary" (click)="addEncounter(vm.encounters)" [disabled]="!newEncounterName.trim()">
+                            Crea
+                        </button>
+                        <button mat-button (click)="showNewEncounterForm = false">Annulla</button>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        }
+    }
+
+    @if (vm$ | async; as vm) {
+        @if (vm.encounters.length === 0) {
+            <div class="empty-state">
+                <mat-icon>shield</mat-icon>
+                <p>Nessun incontro creato. Aggiungi il primo incontro.</p>
+            </div>
+        } @else {
+            <mat-accordion multi>
+                @for (encounter of vm.encounters; track encounter.id) {
+                    <mat-expansion-panel [class.closed-encounter]="encounter.closed">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <mat-icon class="enc-icon">{{ encounter.closed ? 'check_circle' : 'shield' }}</mat-icon>
+                                <span class="enc-name">{{ encounter.name }}</span>
+                                @if (encounter.closed) {
+                                    <mat-chip class="closed-chip">Risolto</mat-chip>
+                                }
+                            </mat-panel-title>
+                            <mat-panel-description>
+                                <span class="diff-badge" [class]="difficultyColor(calculateDifficulty(encounter, vm.pgs))">{{ calculateDifficulty(encounter, vm.pgs) }}</span>
+                                <span class="total-xp">{{ totalXp(encounter) }} XP</span>
+                            </mat-panel-description>
+                        </mat-expansion-panel-header>
+
+                        <div class="encounter-content">
+                            @if (encounter.description) {
+                                <p class="enc-description">{{ encounter.description }}</p>
+                                <mat-divider></mat-divider>
+                            }
+
+                            <!-- Monsters -->
+                            <div class="monsters-section">
+                                <div class="sub-header">
+                                    <h4>
+                                        <mat-icon>pest_control</mat-icon>
+                                        Mostri ({{ encounter.monsters?.length ?? 0 }})
+                                    </h4>
+                                    @if (!encounter.closed) {
+                                        <button mat-icon-button color="primary" (click)="toggleMonsterForm(encounter.id)"
+                                                matTooltip="Aggiungi mostro">
+                                            <mat-icon>add_circle</mat-icon>
+                                        </button>
+                                    }
+                                </div>
+
+                                @if (!encounter.monsters?.length) {
+                                    <p class="sub-empty">Nessun mostro aggiunto</p>
+                                } @else {
+                                    <div class="monsters-list">
+                                        @for (monster of encounter.monsters; track monster.id) {
+                                            <div class="monster-row">
+                                                <div class="monster-info">
+                                                    <span class="monster-name">{{ monster.name }}</span>
+                                                    @if (monster.description) {
+                                                        <span class="monster-desc">{{ monster.description }}</span>
+                                                    }
+                                                </div>
+                                                <div class="monster-stats">
+                                                    <span class="stat-badge">GS {{ monster.gs }}</span>
+                                                    <span class="stat-badge xp">{{ monster.xp }} XP</span>
+                                                </div>
+                                                @if (!encounter.closed) {
+                                                    <button mat-icon-button color="warn" class="remove-btn"
+                                                            (click)="removeMonster(vm.encounters, encounter.id, monster.id)"
+                                                            matTooltip="Rimuovi">
+                                                        <mat-icon>close</mat-icon>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
+                                <!-- Add monster form -->
+                                @if (showMonsterForm[encounter.id] && !encounter.closed) {
+                                    <div class="monster-form">
+                                        <mat-form-field appearance="outline" class="field-name">
+                                            <mat-label>Nome mostro</mat-label>
+                                            <input matInput [(ngModel)]="newMonsterForm[encounter.id].name">
+                                        </mat-form-field>
+                                        <mat-form-field appearance="outline" class="field-gs">
+                                            <mat-label>GS</mat-label>
+                                            <input matInput type="number" min="0" [(ngModel)]="newMonsterForm[encounter.id].gs">
+                                        </mat-form-field>
+                                        <mat-form-field appearance="outline" class="field-xp">
+                                            <mat-label>XP</mat-label>
+                                            <input matInput type="number" min="0" [(ngModel)]="newMonsterForm[encounter.id].xp">
+                                        </mat-form-field>
+                                        <div class="monster-form-actions">
+                                            <button mat-flat-button color="primary"
+                                                    (click)="addMonster(vm.encounters, encounter.id)"
+                                                    [disabled]="!(newMonsterForm[encounter.id]?.name ?? '').trim()">
+                                                Aggiungi
+                                            </button>
+                                            <button mat-button (click)="showMonsterForm[encounter.id] = false">Annulla</button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <mat-divider></mat-divider>
+
+                            <!-- Treasure -->
+                            <div class="treasure-section">
+                                <h4><mat-icon>diamond</mat-icon> Tesoro</h4>
+                                @if (!encounter.treasure && !encounter.closed) {
+                                    <div class="no-treasure">
+                                        <p>Nessun tesoro assegnato</p>
+                                        <button mat-stroked-button color="primary" (click)="assignLoot(encounter.id)">
+                                            <mat-icon>link</mat-icon>
+                                            Assegna dal Cumulo
+                                        </button>
+                                    </div>
+                                } @else if (encounter.treasure) {
+                                    <div class="treasure-display">
+                                        @if (treasureCoinEntries(encounter.treasure).length) {
+                                            <div class="coins-row">
+                                                @for (c of treasureCoinEntries(encounter.treasure); track c.key) {
+                                                    <span class="coin-badge">
+                                                        <strong>{{ c.value }}</strong> {{ coinLabel(c.key) }}
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                        @if (encounter.treasure.other?.other?.data?.length) {
+                                            <div class="items-list">
+                                                @for (item of encounter.treasure.other!.other!.data; track $index) {
+                                                    <span class="loot-item">{{ item }}</span>
+                                                }
+                                            </div>
+                                        }
+                                        @if (encounter.treasure.other?.magic?.length) {
+                                            <mat-chip-set>
+                                                @for (m of encounter.treasure.other!.magic!; track $index) {
+                                                    <mat-chip>{{ m }}</mat-chip>
+                                                }
+                                            </mat-chip-set>
+                                        }
+                                        @if (!encounter.closed) {
+                                            <button mat-stroked-button (click)="assignLoot(encounter.id)" class="add-more-btn">
+                                                <mat-icon>add</mat-icon>Aggiungi altro loot
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <mat-divider></mat-divider>
+
+                            <!-- Actions -->
+                            <div class="encounter-actions">
+                                @if (!encounter.closed) {
+                                    <div class="xp-preview">
+                                        @if (vm.pgs.length > 0 && totalXp(encounter) > 0) {
+                                            <span class="xp-per-pg">
+                                                <mat-icon>star</mat-icon>
+                                                {{ totalXp(encounter) / vm.pgs.length | number:'1.0-0' }} XP per personaggio
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="action-btns">
+                                        <button mat-raised-button color="accent"
+                                                [disabled]="!encounter.monsters?.length || !vm.pgs.length"
+                                                (click)="resolveEncounter(vm.encounters, vm.pgs, encounter)"
+                                                matTooltip="Distribuisce XP ai personaggi e aggiorna il livello">
+                                            <mat-icon>emoji_events</mat-icon>
+                                            Risolvi Incontro
+                                        </button>
+                                        <button mat-icon-button color="warn"
+                                                (click)="deleteEncounter(vm.encounters, encounter.id)"
+                                                matTooltip="Elimina incontro">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </div>
+                                } @else {
+                                    <div class="resolved-summary">
+                                        <mat-icon>check_circle</mat-icon>
+                                        <span>Incontro risolto — XP distribuiti ai personaggi</span>
+                                        <button mat-icon-button color="warn"
+                                                (click)="deleteEncounter(vm.encounters, encounter.id)"
+                                                matTooltip="Elimina">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </mat-expansion-panel>
+                }
+            </mat-accordion>
+        }
+    }
+</div>

@@ -1,0 +1,46 @@
+export const exp = [
+    { "livello": 1, "facile": 25, "medio": 50, "difficile": 75, "letale": 100 },
+    { "livello": 2, "facile": 50, "medio": 100, "difficile": 150, "letale": 200 },
+    { "livello": 3, "facile": 75, "medio": 150, "difficile": 225, "letale": 400 },
+    { "livello": 4, "facile": 125, "medio": 250, "difficile": 375, "letale": 500 },
+    { "livello": 5, "facile": 250, "medio": 500, "difficile": 750, "letale": 1100 },
+    { "livello": 6, "facile": 300, "medio": 600, "difficile": 900, "letale": 1400 },
+    { "livello": 7, "facile": 350, "medio": 750, "difficile": 1100, "letale": 1700 },
+    { "livello": 8, "facile": 450, "medio": 900, "difficile": 1400, "letale": 2100 },
+    { "livello": 9, "facile": 550, "medio": 1100, "difficile": 1600, "letale": 2400 },
+    { "livello": 10, "facile": 600, "medio": 1200, "difficile": 1900, "letale": 2800 },
+    { "livello": 11, "facile": 800, "medio": 1600, "difficile": 2400, "letale": 3600 },
+    { "livello": 12, "facile": 1000, "medio": 2000, "difficile": 3000, "letale": 4500 },
+    { "livello": 13, "facile": 1100, "medio": 2200, "difficile": 3400, "letale": 5100 },
+    { "livello": 14, "facile": 1250, "medio": 2500, "difficile": 3800, "letale": 5700 },
+    { "livello": 15, "facile": 1400, "medio": 2800, "difficile": 4300, "letale": 6400 },
+    { "livello": 16, "facile": 1600, "medio": 3200, "difficile": 4800, "letale": 7200 },
+    { "livello": 17, "facile": 2000, "medio": 3900, "difficile": 5900, "letale": 8800 },
+    { "livello": 18, "facile": 2100, "medio": 4200, "difficile": 6300, "letale": 9500 },
+    { "livello": 19, "facile": 2400, "medio": 4900, "difficile": 7300, "letale": 10900 },
+    { "livello": 20, "facile": 2800, "medio": 5700, "difficile": 8500, "letale": 12700 }
+]
+
+
+export const level = [
+    { "xp": 0, "livello": 1 },
+    { "xp": 300, "livello": 2 },
+    { "xp": 900, "livello": 3 },
+    { "xp": 2700, "livello": 4 },
+    { "xp": 6500, "livello": 5 },
+    { "xp": 14000, "livello": 6 },
+    { "xp": 23000, "livello": 7 },
+    { "xp": 34000, "livello": 8 },
+    { "xp": 48000, "livello": 9 },
+    { "xp": 64000, "livello": 10 },
+    { "xp": 85000, "livello": 11 },
+    { "xp": 100000, "livello": 12 },
+    { "xp": 120000, "livello": 13 },
+    { "xp": 140000, "livello": 14 },
+    { "xp": 165000, "livello": 15 },
+    { "xp": 195000, "livello": 16 },
+    { "xp": 225000, "livello": 17 },
+    { "xp": 265000, "livello": 18 },
+    { "xp": 305000, "livello": 19 },
+    { "xp": 355000, "livello": 20 }
+]

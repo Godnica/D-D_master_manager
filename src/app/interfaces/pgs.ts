@@ -8,5 +8,6 @@ export interface Pgs {
     player: string,
     level: number,
     achievements?: Achievement[],
-    roomId: string
+    roomId: string,
+    experience: number,
 }
