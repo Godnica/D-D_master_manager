@@ -1,173 +1,93 @@
-# 🔐 Angular Material App con Autenticazione Firebase
+# D&D Assistant
 
-Un'applicazione Angular moderna con Material Design e autenticazione Google tramite Firebase.
+A web app for Dungeon Masters to build their adventures. Dedicated tools generate and organise treasures, non-player characters, rooms, dungeons and encounters, and keep them together in one adventure dashboard that is ready to use at the table.
 
-## 📋 Caratteristiche
+> The interface is in Italian; code, comments and documentation are in English.
 
-### ✨ UI/UX
-- 🎨 **Material Design** - Componenti moderni e responsive
-- 🌈 **Tema Indigo/Pink** - Palette colori professionale
-- 📱 **Responsive** - Funziona su desktop, tablet e mobile
-- ⚡ **Animazioni fluide** - Transizioni e hover effects
+## Features
 
-### 🔐 Autenticazione
-- 🔑 **Login con Google** - Autenticazione OAuth2
-- 👤 **Gestione profilo** - Avatar, nome, email
-- 🔔 **Notifiche** - Feedback visivo per login/logout
-- 🎯 **Menu utente** - Dropdown con opzioni personalizzate
+- **Adventures**: each Dungeon Master signs in with Google and keeps their own list of adventures, stored per user.
+- **Adventure dashboard**: one place for everything in the adventure, with sections for:
+  - **Rooms** (*Stanze*): locations with their connections and the NPCs, items and skill checks they contain; rooms can be grouped into dungeons.
+  - **NPCs** (*PNG*): non-player characters with a portrait, a description, the room they are in and abilities imported from the adventure's skill checks.
+  - **Items**: objects and traps, each with its own skill checks.
+  - **Skill checks** (*Prove*): D&D 5e checks with characteristic, skill and difficulty class, outcome texts for success, failure and critical results, rewards per outcome and optional bonus/malus.
+  - **Treasures** (*Tesori*): loot rolled with dice on treasure tables (coins, magic items, other valuables) and saved with the adventure.
+  - **Encounters** (*Incontri*): monsters with challenge rating and XP, and the treasure they guard.
+- **Table state**: player characters, achievements, bonus/malus (advantage and disadvantage) and session notes tracked on the dashboard.
+- **Nested data model**: entities can contain other entities (Adventure → Room → NPC / Item → Skill check).
 
-### 🛠️ Tecnologie
-- **Angular 17** - Framework frontend
-- **Angular Material 17** - Libreria UI components
-- **Firebase 17** - Backend as a Service
-- **TypeScript** - Linguaggio type-safe
-- **SCSS** - Styling avanzato
+## Tech stack
 
-## 🚀 Quick Start
+- **Angular 17**: standalone components, lazy-loaded dashboard sections
+- **Angular Material**: UI components
+- **NgRx**: store, effects and selectors for all adventure data
+- **Firebase**: Google sign-in (Authentication) and Realtime Database
+- **SCSS**
 
-### 1. Installa dipendenze (già fatto)
+## Architecture
+
+```
+src/app/
+├── pages/            # Home (login), adventure list, adventure dashboard and its sections
+├── components/       # Cards, forms and dialogs used across the dashboard
+├── store/adventure/  # NgRx actions, reducer, effects and selectors
+├── services/         # Firebase access (auth, adventures, users, abilities, treasures)
+├── interfaces/       # Data model (Room, NPC, Item, Ability, Pgs, Award, ...)
+├── constants/        # D&D rules data: characteristics, skills, XP, treasure tables
+└── guards/           # Auth guard for the private routes
+```
+
+Components dispatch actions, effects call the Firebase services, reducers update the state and selectors feed the components. Components never call Firebase directly.
+
+Data is stored per user in the Realtime Database under `users/{uid}`, `adventures/{uid}/{adventureId}` and `adventure_loot/{uid}/{adventureId}`.
+
+## Getting started
+
+### 1. Install
+
 ```bash
 npm install
 ```
 
-### 2. Configura Firebase
-Segui la guida in **`QUICK_START.md`** (5 minuti)
+### 2. Create a Firebase project
 
-### 3. Avvia l'app
-```bash
-npm start
-```
+In the [Firebase console](https://console.firebase.google.com/):
 
-L'app sarà disponibile su: **http://localhost:4200/**
+1. Create a project and register a **Web app** in it.
+2. **Authentication** → Sign-in method → enable **Google**.
+3. **Realtime Database** → create a database and set rules so that each user can only read and write their own data:
 
-## 📚 Documentazione
+   ```json
+   {
+     "rules": {
+       "users":          { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
+       "adventures":     { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
+       "adventure_loot": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } }
+     }
+   }
+   ```
 
-- **`QUICK_START.md`** - Setup Firebase in 5 minuti ⚡
-- **`FIREBASE_SETUP.md`** - Guida dettagliata configurazione
-- **`AUTHENTICATION.md`** - Documentazione tecnica completa
-
-## 🏗️ Struttura Progetto
-
-```
-src/app/
-├── components/
-│   ├── user-menu.component.ts          # Menu dropdown utente
-│   └── auth-notifications.component.ts  # Notifiche login
-├── services/
-│   └── auth.service.ts                  # Servizio autenticazione
-├── app.component.ts                     # Componente principale
-├── app.component.html                   # Template principale
-├── app.component.scss                   # Stili componente
-└── app.config.ts                        # Configurazione app + Firebase
-```
-
-## 🎯 Come Usare
-
-### Login
-1. Clicca sull'icona utente (in alto a destra)
-2. Si aprirà il popup Google Sign-In
-3. Seleziona il tuo account Google
-4. Vedrai una notifica di benvenuto
-
-### Menu Utente
-Dopo il login, clicca sull'avatar per vedere:
-- 👤 Informazioni profilo
-- ⚙️ Impostazioni (da implementare)
-- 🚪 Logout
-
-## 🔧 Comandi Utili
+### 3. Add your config
 
 ```bash
-# Avvia server di sviluppo
-npm start
-
-# Build per produzione
-npm run build
-
-# Esegui test
-npm test
-
-# Lint del codice
-npm run lint
+cp src/environments/environment.example.ts src/environments/environment.ts
 ```
 
-## 📦 Componenti Material Usati
+Fill `environment.ts` with your web app's config (Project settings → Your apps). The file is git-ignored.
 
-- ✅ Toolbar
-- ✅ Buttons (raised, stroked, icon)
-- ✅ Cards
-- ✅ Icons
-- ✅ Form Fields
-- ✅ Input
-- ✅ Chips
-- ✅ Menu
-- ✅ Divider
-- ✅ Snackbar
+### 4. Run
 
-## 🎨 Personalizzazione
-
-### Cambiare tema
-Modifica in `src/styles.scss`:
-```scss
-@use '@angular/material' as mat;
-@include mat.core();
-
-$my-primary: mat.define-palette(mat.$indigo-palette);
-$my-accent: mat.define-palette(mat.$pink-palette);
+```bash
+npm start        # dev server at http://localhost:4200
+npm run build    # production build in dist/
+npm test         # unit tests (Jasmine/Karma)
 ```
 
-### Aggiungere componenti Material
-```typescript
-import { MatButtonModule } from '@angular/material/button';
+## How it is built
 
-@Component({
-  imports: [MatButtonModule]
-})
-```
+The project is developed with AI coding agents working from a shared task system:
 
-## 🐛 Troubleshooting
-
-### Errore Firebase
-- Verifica credenziali in `src/environments/environment.ts`
-- Controlla che Google Sign-In sia abilitato in Firebase Console
-
-### Popup bloccato
-- Permetti popup per localhost nelle impostazioni browser
-
-### App non si ricarica
-- Ferma il server (Ctrl+C) e riavvia con `npm start`
-
-## 🚧 Prossimi Sviluppi
-
-- [ ] Route guards per pagine protette
-- [ ] Integrazione Firestore
-- [ ] Profilo utente personalizzabile
-- [ ] Altri provider di autenticazione
-- [ ] Dark mode
-- [ ] Internazionalizzazione (i18n)
-
-## 📝 Note Importanti
-
-⚠️ **Prima di usare l'autenticazione**:
-1. Devi configurare Firebase (vedi `QUICK_START.md`)
-2. Le credenziali in `environment.ts` sono placeholder
-3. Serve un progetto Firebase attivo
-
-## 🤝 Supporto
-
-Per problemi o domande:
-1. Controlla `AUTHENTICATION.md` per troubleshooting
-2. Verifica la console del browser (F12)
-3. Controlla i log di Firebase Console
-
-## 📄 Licenza
-
-Questo progetto è stato creato come esempio educativo.
-
----
-
-**Creato con** ❤️ **usando Angular + Material + Firebase**
-
-**Versione**: 1.0.0  
-**Data**: Novembre 2025  
-**Stato**: ✅ Pronto per configurazione Firebase
+- [`.context/tasks.md`](.context/tasks.md): roadmap and completed tasks, each with an ID and the agent that did it
+- [`DEVELOPMENT_HISTORY.md`](DEVELOPMENT_HISTORY.md): log of the architectural changes and milestones
+- [`PROJECT_RULES.md`](PROJECT_RULES.md), [`CLAUDE.md`](CLAUDE.md), [`gemini.md`](gemini.md): rules and guidance the agents follow

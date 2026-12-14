@@ -40,3 +40,9 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Firebase config: copy src/environments/environment.example.ts to environment.ts
+/src/environments/environment.ts
+
+# Angular build cache, at any depth
+.angular/

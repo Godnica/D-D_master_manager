@@ -59,4 +59,4 @@ D&D constants (characteristics, skills, color map) live in [src/app/constants/ch
 
 ### Firebase Setup
 
-Firebase credentials go in [src/environments/environment.ts](src/environments/environment.ts). See `QUICK_START.md` for steps to enable Google Sign-In in the Firebase console.
+Firebase credentials go in `src/environments/environment.ts`, which is git-ignored: copy [src/environments/environment.example.ts](src/environments/environment.example.ts) and fill it in. Never commit the real config. See `README.md` for the Firebase console steps (Google Sign-In, Realtime Database, security rules).
